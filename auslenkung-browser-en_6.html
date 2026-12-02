@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Groove Excursion Analysis</title>
+<style>
+  :root{
+    --bg:#0e1215;--panel:#1a1f24;--panel2:#212830;--line:#2b333c;--soft:#232a31;
+    --ink:#e7edf1;--muted:#8a97a3;--muted2:#5e6a75;
+    --amber:#e9a63c;--vert:#5aa9e6;--phos:#57e0bd;--danger:#e46a5a;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14.5px;line-height:1.55}
+  .wrap{max-width:1000px;margin:0 auto;padding:26px 20px 80px}
+  h1{font-size:24px;font-weight:680;letter-spacing:-.01em;margin:0}
+  .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--phos);margin:0 0 6px}
+  .sub{color:var(--muted);margin:8px 0 24px;font-size:13.5px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;margin:0 0 16px}
+  .panel>.hd{padding:11px 16px;border-bottom:1px solid var(--soft);font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .panel>.bd{padding:16px}
+  .amber{color:var(--amber)} .vert{color:var(--vert)} .phos{color:var(--phos)} .danger{color:var(--danger)}
+
+  /* Dropzone */
+  #drop{border:1.5px dashed var(--line);border-radius:10px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;transition:.15s}
+  #drop.hot{border-color:var(--phos);color:var(--ink);background:#57e0bd0c}
+  #drop b{color:var(--ink)}
+  #files{list-style:none;margin:14px 0 0;padding:0}
+  #files li{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--soft);border-radius:8px;margin:6px 0;font-size:13px;background:#10141788}
+  #files li .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:12px}
+  #files li .ix{font-family:var(--mono);color:var(--muted2);width:18px}
+  #files li button{background:#0d1013;border:1px solid var(--line);color:var(--muted);border-radius:6px;cursor:pointer;font-size:12px;padding:2px 7px}
+  #files li button:hover{color:var(--ink);border-color:var(--muted2)}
+
+  /* Params */
+  .params{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+  .params label{display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted2);margin-bottom:4px}
+  .params .note2{font-size:10.5px;color:var(--muted2);text-transform:none;letter-spacing:0;margin-top:3px}
+  .params input{width:100%;background:#10141788;border:1px solid var(--line);border-radius:7px;color:var(--ink);font-family:var(--mono);font-size:13px;padding:8px 10px;outline:none}
+  .params input:focus{border-color:var(--phos)}
+  .btn{background:var(--phos);color:#06231d;border:0;border-radius:8px;font-weight:640;font-size:14px;padding:11px 22px;cursor:pointer;font-family:var(--sans)}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.sec{background:#0d1013;color:var(--ink);border:1px solid var(--line);font-weight:500}
+  .bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+  #status{font-family:var(--mono);font-size:12px;color:var(--muted)}
+
+  /* KPI */
+  .kpis{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;margin-bottom:12px}
+  .kpis .k{color:var(--muted2);font-size:11px;text-transform:uppercase;letter-spacing:.04em;margin-right:5px}
+  .kpis .v{font-family:var(--mono)}
+  .cap{font-size:11.5px;color:var(--muted2);margin:8px 0 0}
+  canvas{width:100%;display:block;border-radius:7px;background:#0b0e10}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:6px 9px;border-bottom:1px solid var(--soft);white-space:nowrap}
+  thead th{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted2);font-weight:600}
+  td.n,th.n{text-align:right;font-family:var(--mono)}
+  .nm2{font-family:var(--mono);font-size:12px;max-width:340px;overflow:hidden;text-overflow:ellipsis}
+  .bandrow{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px}
+  .bandrow .lbl{display:block;width:52px;flex:0 0 52px;color:var(--muted);font-family:var(--mono)}
+  .bandrow .track{display:block;flex:1;height:7px;background:#0d1013;border-radius:4px;overflow:hidden}
+  .bandrow .fill{display:block;height:100%;border-radius:4px;min-width:1px}
+  .bandrow .pc{display:block;width:34px;flex:0 0 34px;text-align:right;font-family:var(--mono);color:var(--ink)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:640px){.cols{grid-template-columns:1fr}}
+  .hint{font-size:12px;color:var(--muted);margin-top:10px;border-left:2px solid var(--soft);padding-left:10px}
+  #results{display:none}
+  .foot{color:var(--muted2);font-family:var(--mono);font-size:11px;margin-top:26px;border-top:1px solid var(--soft);padding-top:14px}
+  .pill{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:12px;border:1px solid var(--line);color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">FloKaSon · bricolage universel</p>
+  <h1>Groove Excursion Analysis</h1>
+  <p class="sub">Runs entirely locally in your browser — no uploads. WAV and MP3 are decoded natively.</p>
+
+  <div class="panel">
+    <div class="hd">Tracks (order = side)</div>
+    <div class="bd">
+      <div id="drop">Drag files here or <b>click to select</b><br><span style="font-size:12px">WAV · MP3 · multiple files</span>
+        <input id="file" type="file" accept="audio/*,.wav,.mp3,.aif,.aiff,.flac,.m4a" multiple hidden>
+      </div>
+      <ul id="files"></ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="hd">Parameters</div>
+    <div class="bd">
+      <div class="params">
+        <div><label>Reference cm/s @ 1 kHz</label><input id="p_ref" type="number" step="0.01" value="8"><div class="note2">Recording reference level</div></div>
+        <div><label>RDL dB</label><input id="p_rdl" type="number" step="0.5" value="0"><div class="note2">Recording level offset</div></div>
+        <div><label>Subsonic Hz</label><input id="p_fc" type="number" step="1" value="22"></div>
+        <div><label>Groove width µm</label><input id="p_w" type="number" step="1" value="60"></div>
+        <div><label>Land µm</label><input id="p_st" type="number" step="1" value="15"></div>
+        <div><label>Min. width µm</label><input id="p_wmin" type="number" step="1" value="35"></div>
+        <div><label>Gap s</label><input id="p_gap" type="number" step="0.1" value="2.5"></div>
+      </div>
+      <div class="bar">
+        <button class="btn" id="go" disabled>Analyze</button>
+        <button class="btn sec" id="pdf" disabled>PDF Report</button>
+        <span id="status">Waiting for files…</span>
+        <span id="logstatus" style="font-family:var(--mono);font-size:11px;color:var(--muted2);margin-left:auto"></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="results">
+    <div class="panel">
+      <div class="hd amber">Lateral — Pitch & Platzbedarf</div>
+      <div class="bd">
+        <div class="kpis" id="kLat"></div>
+        <canvas id="cLat" height="190"></canvas>
+        <div class="cap" id="capLat"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="hd vert">Vertikal — depthnmodulation (L−R)</div>
+      <div class="bd">
+        <div class="kpis" id="kVer"></div>
+        <canvas id="cVer" height="190"></canvas>
+        <div class="cap">Blue curve = vertical excursion in µm. Above the red limit the groove gets narrower than the minimum. The pale amber curve shows only the shape of lateral modulation (separate scale).</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="hd">Octave bands ( &lt;3 kHz )</div>
+      <div class="bd cols">
+        <div><div class="amber" style="font-size:12px;margin-bottom:6px">lateral</div><div id="bandsLat"></div></div>
+        <div><div class="vert" style="font-size:12px;margin-bottom:6px">vertical</div><div id="bandsVer"></div></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="hd">Per track</div>
+      <div class="bd" style="overflow-x:auto">
+        <table><thead><tr><th>#</th><th>Track</th><th class="n">Duration</th><th class="n amber">Lat µm</th><th class="n vert">Vert µm</th><th class="n">EE &lt; Hz</th></tr></thead>
+        <tbody id="tracks"></tbody></table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="hd">Does it fit?</div>
+      <div class="bd" style="overflow-x:auto">
+        <div class="cap" style="margin:0 0 10px">Available time at avg groove pitch. Level: <span class="phos">+dB</span> = headroom that still fits · <span class="danger">too long</span> → reduction needed.</div>
+        <table><thead><tr><th>Format</th><th class="n">Band</th><th>33 1/3</th><th></th><th>45</th><th></th></tr></thead>
+        <tbody id="fits"></tbody></table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="hd">Depth view &amp; Elliptical EQ</div>
+      <div class="bd cols">
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">90-deg stylus:  width = 2 × depth</div>
+          <canvas id="cDepth" height="120"></canvas>
+          <div id="depthTxt" style="font-size:12.5px;margin-top:8px;font-family:var(--mono)"></div>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px">Elliptical EQ - Recommendation</div>
+          <div id="eeTxt" style="font-size:13px"></div>
+          <div class="hint">EE freq = up to where ~80% of vertical energy sits. Above ~250 Hz the stereo image narrows audibly — better to reduce level. With P18 depth tracking the limit is a conservative indicator.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">excursion · Groove Excursion Analysis · lokal & offline · FloKaSon</div>
+</div>
+
+<script>
+"use strict";
+// ---------- Konstanten (identisch zum C-/Server-Kern) ----------
+const SR=8000, NFFT=8192, HOP=NFFT/4, MAXF=3000, ENVN=800, MAXSEC=32*60;
+const BANDS=[[20,45,"31"],[45,90,"63"],[90,180,"125"],[180,355,"250"],[355,710,"500"],[710,1420,"1k"],[1420,3000,"2k"]];
+const FMT=[["12\"",292.6,119],["10\"",245,115],["7\"",168,107]];
+const TREV=[1.8, 60/45];
+
+// ---------- FFT (iterativ, radix-2) ----------
+function fft(re,im,n,inv){
+  for(let i=1,j=0;i<n;i++){ let bit=n>>1; for(;j&bit;bit>>=1)j^=bit; j^=bit;
+    if(i<j){ let t=re[i];re[i]=re[j];re[j]=t; t=im[i];im[i]=im[j];im[j]=t; } }
+  for(let len=2;len<=n;len<<=1){ const ang=(inv?2:-2)*Math.PI/len, wr=Math.cos(ang), wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){ let cr=1,ci=0;
+      for(let k=0;k<len/2;k++){ const a=i+k,b=a+len/2;
+        const vr=re[b]*cr-im[b]*ci, vi=re[b]*ci+im[b]*cr;
+        re[b]=re[a]-vr; im[b]=im[a]-vi; re[a]+=vr; im[a]+=vi;
+        const ncr=cr*wr-ci*wi; ci=cr*wi+ci*wr; cr=ncr; } } }
+  if(inv) for(let i=0;i<n;i++){ re[i]/=n; im[i]/=n; }
+}
+// ---------- RIAA + Transfer ----------
+function rmag(f){ const w=2*Math.PI*f;
+  return Math.sqrt(1+(w*318e-6)**2)/(Math.sqrt(1+(w*3180e-6)**2)*Math.sqrt(1+(w*75e-6)**2)); }
+const R1K=rmag(1000);
+const riaaRec=f=>R1K/rmag(f);
+function hp2(f,fc){ const r=f/fc, r2=r*r; return r2/Math.sqrt(1+r2*r2); }
+function baseTransfer(f,fc){ if(f<=0)return 0; return riaaRec(f)*1e4/(2*Math.PI*f)*hp2(f,fc); }
+
+// ---------- STFT-Analyse ----------
+function analyse(x,len,fc){
+  const win=new Float64Array(NFFT); for(let i=0;i<NFFT;i++) win[i]=0.5-0.5*Math.cos(2*Math.PI*i/NFFT);
+  const H=new Float64Array(NFFT/2+1); for(let k=0;k<=NFFT/2;k++){ const f=k*SR/NFFT; H[k]=(f<=MAXF)?baseTransfer(f,fc):0; }
+  const out=new Float64Array(len), wsum=new Float64Array(len);
+  const re=new Float64Array(NFFT), im=new Float64Array(NFFT);
+  const bands=new Float64Array(BANDS.length);
+  for(let p=0;p+NFFT<=len;p+=HOP){
+    for(let i=0;i<NFFT;i++){ re[i]=x[p+i]*win[i]; im[i]=0; }
+    fft(re,im,NFFT,0);
+    for(let k=0;k<=NFFT/2;k++){
+      if(H[k]>0){ const f=k*SR/NFFT, dr=re[k]*H[k], di=im[k]*H[k], e=dr*dr+di*di;
+        for(let b=0;b<BANDS.length;b++) if(f>BANDS[b][0]&&f<=BANDS[b][1]){ bands[b]+=e; break; } }
+      re[k]*=H[k]; im[k]*=H[k];
+      if(k>0&&k<NFFT/2){ re[NFFT-k]=re[k]; im[NFFT-k]=-im[k]; }
+    }
+    fft(re,im,NFFT,1);
+    for(let i=0;i<NFFT;i++){ out[p+i]+=re[i]*win[i]; wsum[p+i]+=win[i]*win[i]; }
+  }
+  const guard=SR; let peak=0;
+  let seg=Math.floor(len/ENVN); if(seg<1)seg=1;
+  const nenv=Math.ceil(len/seg); const env=new Float64Array(nenv);
+  for(let i=0;i<len;i++){ if(wsum[i]>1e-6){ const v=Math.abs(out[i]/wsum[i]); const s=Math.floor(i/seg);
+    if(v>env[s])env[s]=v; if(i>guard&&i<len-guard&&v>peak)peak=v; } }
+  return {peak,env,nenv,seg,bands,len};
+}
+// nur Bänder (Vorwärts-FFT) für EE pro Track
+function bandProfile(x,len,fc){
+  const out=new Float64Array(BANDS.length); if(len<NFFT)return out;
+  const win=new Float64Array(NFFT); for(let i=0;i<NFFT;i++) win[i]=0.5-0.5*Math.cos(2*Math.PI*i/NFFT);
+  const H=new Float64Array(NFFT/2+1); for(let k=0;k<=NFFT/2;k++){ const f=k*SR/NFFT; H[k]=(f<=MAXF)?baseTransfer(f,fc):0; }
+  const re=new Float64Array(NFFT), im=new Float64Array(NFFT);
+  for(let p=0;p+NFFT<=len;p+=HOP){
+    for(let i=0;i<NFFT;i++){ re[i]=x[p+i]*win[i]; im[i]=0; }
+    fft(re,im,NFFT,0);
+    for(let k=0;k<=NFFT/2;k++) if(H[k]>0){ const f=k*SR/NFFT, dr=re[k]*H[k], di=im[k]*H[k], e=dr*dr+di*di;
+      for(let b=0;b<BANDS.length;b++) if(f>BANDS[b][0]&&f<=BANDS[b][1]){ out[b]+=e; break; } }
+  }
+  return out;
+}
+function envMean(env){ let s=0,c=0; for(const v of env) if(v>0){s+=v;c++;} return c?s/c:0; }
+function eeSuggest(b){ let tot=0; for(const v of b)tot+=v; if(tot<=0)return 0;
+  let cum=0, edge=BANDS[BANDS.length-1][1];
+  for(let i=0;i<b.length;i++){ cum+=b[i]; if(cum/tot>=0.8){ edge=BANDS[i][1]; break; } }
+  const nice=[80,100,120,150,200,250,300,400,500,800]; let best=nice[0],bd=1e9;
+  for(const n of nice){ const d=Math.abs(n-edge); if(d<bd){bd=d;best=n;} } return best; }
+
+// ---------- Level headroom ----------
+function levelDb(band,Trev,dur,baseP,meanA){ if(meanA<=1e-9)return 99;
+  const pn=band*1000*Trev/dur, x=(pn-baseP)/(2*meanA); if(x<=1e-6)return -99; return 20*Math.log10(x); }
+function fitStr(hd,rv,fits){ if(fits){ if(hd>=6)return {t:"ok",c:"phos"}; return {t:"+"+hd.toFixed(1)+" dB",c:"phos"}; }
+  if(hd<=-98)return {t:"split side",c:"danger"};
+  return {t:hd.toFixed(1)+" dB",c:"danger"}; }
+
+// ---------- Decode -> 8 kHz ----------
+async function decode8k(file){
+  const buf=await file.arrayBuffer();
+  const oac=new OfflineAudioContext(2,1,SR);
+  const ab=await oac.decodeAudioData(buf);
+  const L=ab.getChannelData(0), R=ab.numberOfChannels>1?ab.getChannelData(1):L, n=ab.length;
+  const lat=new Float64Array(n), ver=new Float64Array(n);
+  for(let i=0;i<n;i++){ lat[i]=(L[i]+R[i])*0.5; ver[i]=(L[i]-R[i])*0.5; }
+  return {lat,ver,n};
+}
+const mmss=s=>{ if(s<0)s=0; const m=Math.floor(s/60); let x=Math.round(s-m*60); let mm=m; if(x===60){mm++;x=0;} return mm+":"+String(x).padStart(2,"0"); };
+
+// ---------- State & UI ----------
+let FILES=[];
+const $=id=>document.getElementById(id);
+const drop=$("drop"), fileInput=$("file");
+drop.onclick=()=>fileInput.click();
+["dragenter","dragover"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add("hot");}));
+["dragleave","drop"].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove("hot");}));
+drop.addEventListener("drop",ev=>addFiles(ev.dataTransfer.files));
+fileInput.addEventListener("change",ev=>addFiles(ev.target.files));
+function addFiles(list){ for(const f of list) FILES.push(f); renderFiles(); }
+function renderFiles(){
+  const ul=$("files"); ul.innerHTML="";
+  FILES.forEach((f,i)=>{ const li=document.createElement("li");
+    li.innerHTML=`<span class="ix">${i+1}</span><span class="nm">${f.name}</span>`;
+    const mk=(t,fn,dis)=>{ const b=document.createElement("button"); b.textContent=t; b.disabled=!!dis; b.onclick=fn; return b; };
+    li.appendChild(mk("↑",()=>{ if(i>0){[FILES[i-1],FILES[i]]=[FILES[i],FILES[i-1]];renderFiles();} },i===0));
+    li.appendChild(mk("↓",()=>{ if(i<FILES.length-1){[FILES[i+1],FILES[i]]=[FILES[i],FILES[i+1]];renderFiles();} },i===FILES.length-1));
+    li.appendChild(mk("✕",()=>{ FILES.splice(i,1);renderFiles(); }));
+    ul.appendChild(li); });
+  $("go").disabled=FILES.length===0;
+  $("status").textContent=FILES.length?FILES.length+" Track bereit":"Waiting for files…";
+}
+const num=id=>parseFloat($(id).value);
+const sleep=()=>new Promise(r=>setTimeout(r,0));
+
+$("go").addEventListener("click",async()=>{
+  if(!FILES.length)return;
+  const P={rv:num("p_ref"),rdl:num("p_rdl"),fc:Math.max(1,num("p_fc")),w:num("p_w"),st:num("p_st"),wmin:num("p_wmin"),gap:num("p_gap")};
+  P.rvEff=P.rv*Math.pow(10,P.rdl/20);
+  $("go").disabled=true; $("status").textContent="Decoding…"; await sleep();
+  let tracks=[];
+  try{
+    for(let i=0;i<FILES.length;i++){ $("status").textContent=`Decoding ${i+1}/${FILES.length}…`; await sleep();
+      const d=await decode8k(FILES[i]); tracks.push({name:FILES[i].name,lat:d.lat,ver:d.ver,n:d.n}); }
+  }catch(err){ $("status").textContent="Decode error:  "+err.message; $("go").disabled=false; return; }
+
+  const gapS=Math.round(P.gap*SR);
+  let total=tracks.reduce((a,t)=>a+t.n,0)+gapS*Math.max(0,tracks.length-1);
+  const cap=MAXSEC*SR; if(total>cap)total=cap;
+  const xl=new Float64Array(total), xv=new Float64Array(total);
+  let o=0;
+  tracks.forEach((t,i)=>{ if(o>=total){t.off=o;t.cn=0;return;} let n=t.n; if(o+n>total)n=total-o;
+    xl.set(t.lat.subarray(0,n),o); xv.set(t.ver.subarray(0,n),o); t.off=o; t.cn=n; o+=n;
+    if(i<tracks.length-1){ let g=gapS; if(o+g>total)g=total-o; if(g<0)g=0; o+=g; } });
+
+  $("status").textContent="Analyzing lateral…"; await sleep();
+  const lat=analyse(xl,total,P.fc);
+  $("status").textContent="Analysiere vertical…"; await sleep();
+  const ver=analyse(xv,total,P.fc);
+
+  render(P,tracks,lat,ver,total);
+  $("status").textContent="Done · "+mmss(total/SR)+" analyzed";
+  $("go").disabled=false;
+});
+
+// ---------- Render ----------
+function render(P,tracks,lat,ver,total){
+  $("results").style.display="block";   // zuerst sichtbar -> Canvas haben width
+  const rv=P.rvEff, dur=total/SR;
+  const peakL=lat.peak*rv, meanL=envMean(lat.env)*rv, peakV=ver.peak*rv, meanV=envMean(ver.env)*rv;
+  const pPitch=P.w+P.st+2*(meanL+meanV), pkPitch=P.w+P.st+2*(peakL+peakV);
+  const minWidth=P.w-2*peakV, vertLimit=Math.max(0,(P.w-P.wmin)/2);
+  const vstat=minWidth<P.wmin?"EXCEEDED":(minWidth<P.wmin+5?"close":"ok");
+
+  $("kLat").innerHTML=kpi("Peak",peakL.toFixed(1)+" µm")+kpi("Ø",meanL.toFixed(1)+" µm")
+    +kpi("Groove pitch","Ø "+pPitch.toFixed(0)+" / Peak "+pkPitch.toFixed(0)+" µm")
+    +kpi("PitchBox 2×Preview","Peak "+(2*peakL).toFixed(0)+" / Ø "+(2*meanL).toFixed(0));
+  $("kVer").innerHTML=kpi("Peak",peakV.toFixed(1)+" µm")+kpi("Ø",meanV.toFixed(1)+" µm")
+    +kpi("Min. groove width",`<span class="${minWidth<P.wmin?'danger':(minWidth<P.wmin+5?'amber':'')}">`+minWidth.toFixed(1)+" µm ("+vstat+")</span>")
+    +kpi("Vert/Lat",(peakL>0?(peakV/peakL*100).toFixed(0):"0")+" %");
+  $("capLat").textContent="0:00 – "+mmss(dur)+"   ·   track boundaries marked";
+
+  drawPlot($("cLat"),lat.env,lat.nenv,rv,dur,tracks,total,"#e9a63c",null,0,0,0);
+  drawPlot($("cVer"),ver.env,ver.nenv,rv,dur,tracks,total,"#5aa9e6",lat.env,lat.nenv,vertLimit,P.wmin);
+
+  // Bänder
+  bandBars("bandsLat",lat.bands,"#57e0bd"); bandBars("bandsVer",ver.bands,"#5aa9e6");
+
+  // Per track + EE sammeln
+  let maxEE=0, eelist=[];
+  const tb=$("tracks"); tb.innerHTML="";
+  tracks.forEach((t,i)=>{
+    const s0=Math.floor(t.off/lat.seg), s1=Math.min(lat.nenv,Math.ceil((t.off+t.cn)/lat.seg));
+    let pl=0,pv=0; for(let q=s0;q<s1;q++){ if(lat.env[q]>pl)pl=lat.env[q]; if(ver.env[q]>pv)pv=ver.env[q]; }
+    const vpk=pv*rv, ee=eeSuggest(bandProfile(t.ver,t.n,P.fc)), flag=vpk>=0.7*vertLimit;
+    t.latUm=pl*rv; t.vertUm=vpk; t.ee=ee; t.flag=flag; t.base=t.name.split(/[\\/]/).pop(); t.durS=t.cn/SR;
+    if(flag){ if(ee>maxEE)maxEE=ee; eelist.push("#"+(i+1)+" ("+ee+" Hz)"); }
+    const base=t.base;
+    tb.insertAdjacentHTML("beforeend",
+      `<tr><td>${i+1}</td><td class="nm2" title="${t.name}">${base}</td><td class="n">${mmss(t.cn/SR)}</td>`+
+      `<td class="n amber">${(pl*rv).toFixed(1)}</td>`+
+      `<td class="n ${flag?'danger':'vert'}">${vpk.toFixed(1)}</td>`+
+      `<td class="n">${flag?ee:'–'}</td></tr>`);
+  });
+
+  // Fit-Tabelle
+  const fb=$("fits"); fb.innerHTML="";
+  FMT.forEach(F=>{ const band=(F[1]-F[2])/2;
+    const a33=band/(pPitch/1000)*TREV[0], a45=band/(pPitch/1000)*TREV[1];
+    const h33=levelDb(band,TREV[0],dur,P.w+P.st,meanL), h45=levelDb(band,TREV[1],dur,P.w+P.st,meanL);
+    const f33=fitStr(h33,rv,dur<=a33), f45=fitStr(h45,rv,dur<=a45);
+    fb.insertAdjacentHTML("beforeend",
+      `<tr><td>${F[0]}</td><td class="n">${band.toFixed(1)} mm</td>`+
+      `<td>${mmss(a33)}</td><td class="${f33.c}">${f33.t}</td>`+
+      `<td>${mmss(a45)}</td><td class="${f45.c}">${f45.t}</td></tr>`);
+  });
+
+  // depth
+  drawDepth($("cDepth"),P,peakV,minWidth);
+  const nomD=P.w/2, shD=nomD-peakV, limD=P.wmin/2;
+  $("depthTxt").innerHTML=
+    `<span class="phos">nominal</span>  depth ${nomD.toFixed(1)} / width ${P.w} µm<br>`+
+    `<span class="${minWidth<P.wmin?'danger':'amber'}">bei Peak</span>  depth ${shD.toFixed(1)} / width ${minWidth.toFixed(1)} µm`+(minWidth<P.wmin?"  (&lt; min!)":"")+`<br>`+
+    `<span style="color:var(--muted)">Limit</span>  depth ${limD.toFixed(1)} / width ${P.wmin} µm`;
+
+  // EE
+  $("eeTxt").innerHTML = maxEE>0
+    ? `<span class="amber">Kritische Track</span> — gegenphasigen Bass monoisieren unter ~<b>${maxEE} Hz</b>.<br>Affected: ${eelist.join(", ")}.`
+    : `<span class="phos">Nicht nötig</span> — Vertikalauslenkung bleibt bei allen Trackn unter der Grenze.`;
+
+  $("results").style.display="block";
+  LAST={P,tracks,lat,ver,total};
+  $("pdf").disabled=false;
+  sendLog(LAST);
+}
+function kpi(k,v){ return `<div><span class="k">${k}</span><span class="v">${v}</span></div>`; }
+function bandBars(id,bands,color){ let tot=0; for(const v of bands)tot+=v; if(tot<=0)tot=1;
+  const el=$(id); el.innerHTML="";
+  BANDS.forEach((B,i)=>{ const pc=100*bands[i]/tot;
+    el.insertAdjacentHTML("beforeend",
+      `<div class="bandrow"><span class="lbl">${B[2]} Hz</span><span class="track"><span class="fill" style="width:${pc.toFixed(0)}%;background:${color}"></span></span><span class="pc">${pc.toFixed(0)}%</span></div>`); });
+}
+
+// ---------- Canvas-Plots ----------
+function setupCanvas(cv,cssH){ const dpr=window.devicePixelRatio||1; const W=cv.clientWidth;
+  cv.width=W*dpr; cv.height=cssH*dpr; const g=cv.getContext("2d"); g.scale(dpr,dpr); return {g,W,H:cssH}; }
+function drawPlot(cv,env,nenv,rv,dur,tracks,total,color,ghost,ghostN,limit,limw){
+  cv.style.height="190px"; const {g,W,H}=setupCanvas(cv,190);
+  let ymax=1e-6; for(let i=0;i<nenv;i++) if(env[i]*rv>ymax)ymax=env[i]*rv; if(limit>0&&limit>ymax)ymax=limit; ymax*=1.1;
+  g.clearRect(0,0,W,H);
+  g.fillStyle="#0b0e10"; g.fillRect(0,0,W,H);
+  // µm-Skala alle 10 µm (grau gestrichelt, ungleich Grenzfarbe)
+  g.save(); g.setLineDash([3,4]); g.strokeStyle="#4a556099"; g.fillStyle="#6b7883"; g.font="9px monospace"; g.lineWidth=1;
+  for(let mm=10;mm<ymax;mm+=10){ const y=H-H*(mm/ymax); g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke(); g.fillText(mm,3,y-2); }
+  g.restore();
+  // Risikozonen
+  if(limit>0){ g.fillStyle="#e46a5a22"; for(let i=0;i<nenv;i++) if(env[i]*rv>limit){ const x=W*i/(nenv-1); g.fillRect(x,0,W/(nenv-1)+1,H); } }
+  // Ghost (eigener Maßstab)
+  if(ghost){ let gmax=1e-6; for(let i=0;i<ghostN;i++) if(ghost[i]*rv>gmax)gmax=ghost[i]*rv;
+    g.strokeStyle="#e9a63c66"; g.lineWidth=1; g.beginPath();
+    for(let i=0;i<ghostN;i++){ const x=W*i/(ghostN-1), y=H-H*(0.95*ghost[i]*rv/gmax); i?g.lineTo(x,y):g.moveTo(x,y); } g.stroke(); }
+  // Fläche + Linie
+  g.beginPath(); g.moveTo(0,H);
+  for(let i=0;i<nenv;i++){ const x=W*i/(nenv-1), y=H-H*(env[i]*rv/ymax); g.lineTo(x,y); }
+  g.lineTo(W,H); g.closePath(); g.fillStyle=color+"55"; g.fill();
+  g.beginPath(); for(let i=0;i<nenv;i++){ const x=W*i/(nenv-1), y=H-H*(env[i]*rv/ymax); i?g.lineTo(x,y):g.moveTo(x,y); }
+  g.strokeStyle=color; g.lineWidth=1.3; g.stroke();
+  // Grenzlinie
+  if(limit>0){ const y=H-H*(limit/ymax); g.save(); g.setLineDash([5,4]); g.strokeStyle="#e46a5a"; g.lineWidth=1;
+    g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke(); g.restore();
+    g.fillStyle="#e46a5a"; g.font="10px monospace"; g.fillText("Limit "+limit.toFixed(1)+" µm → groove min. "+limw+" µm",4,y-3); }
+  // Trackgrenzen
+  g.font="10px monospace";
+  tracks.forEach((t,i)=>{ const x=W*t.off/total;
+    if(i>0){ g.save(); g.setLineDash([2,3]); g.strokeStyle="#8a97a366"; g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke(); g.restore(); }
+    g.fillStyle="#8a97a3"; g.fillText(i+1,x+3,H-4); });
+  // ymax-Label
+  g.fillStyle="#5e6a75"; g.font="10px monospace"; g.textAlign="right"; g.fillText(ymax.toFixed(0)+" µm",W-4,12); g.textAlign="left";
+}
+function drawDepth(cv,P,peakV,minWidth){
+  cv.style.height="120px"; const {g,W,H}=setupCanvas(cv,120);
+  g.clearRect(0,0,W,H); g.fillStyle="#0b0e10"; g.fillRect(0,0,W,H);
+  const s=1.5, cx=W/2, surfY=24;
+  g.strokeStyle="#59636e"; g.lineWidth=1; g.beginPath(); g.moveTo(cx-70,surfY); g.lineTo(cx+70,surfY); g.stroke();
+  const nhw=(P.w/2)*s, nd=(P.w/2)*s;
+  g.strokeStyle="#6b7a86"; g.beginPath(); g.moveTo(cx-nhw,surfY); g.lineTo(cx,surfY+nd); g.lineTo(cx+nhw,surfY); g.stroke();
+  const shw=(minWidth/2)*s, shd=(P.w/2-peakV)*s;
+  g.strokeStyle="#e46a5a"; g.lineWidth=1.4; g.beginPath(); g.moveTo(cx-shw,surfY); g.lineTo(cx,surfY+shd); g.lineTo(cx+shw,surfY); g.stroke();
+  const lw=(P.wmin/2)*s; g.save(); g.setLineDash([2,2]); g.strokeStyle="#8a97a3"; g.lineWidth=.7;
+  g.beginPath(); g.moveTo(cx-lw,surfY-4);g.lineTo(cx-lw,surfY+6); g.moveTo(cx+lw,surfY-4);g.lineTo(cx+lw,surfY+6); g.stroke(); g.restore();
+  g.fillStyle="#6b7883"; g.font="9px monospace"; g.fillText("Surface",cx-70,surfY-6);
+}
+// ---------- PDF Report (nativ, ohne Lib) ----------
+let LAST=null;
+function fitTxt(hd,rv,fits){ if(fits)return hd>=6?"ok":("+"+hd.toFixed(1)+" dB");
+  if(hd<=-98)return "n/a (split side)"; return hd.toFixed(1)+" dB"; }
+
+function buildPdf(D){
+  const {P,tracks,lat,ver,total}=D, rv=P.rvEff, dur=total/SR;
+  const peakL=lat.peak*rv, meanL=envMean(lat.env)*rv, peakV=ver.peak*rv, meanV=envMean(ver.env)*rv;
+  const pPitch=P.w+P.st+2*(meanL+meanV), pkPitch=P.w+P.st+2*(peakL+peakV);
+  const minWidth=P.w-2*peakV, vertLimit=Math.max(0,(P.w-P.wmin)/2);
+  const vstat=minWidth<P.wmin?"EXCEEDED":(minWidth<P.wmin+5?"close":"ok");
+  const PH=842, ML=42, MR=553, CW=MR-ML, MU="\xB5", OE="\xD8";
+  const Y=yt=>PH-yt; let C="";
+  const clean=s=>String(s).replace(/[^\x00-\xff]/g,"?").replace(/([()\\])/g,"\\$1");
+  const txt=(x,y,sz,bold,r,g,b,s)=>{ C+=`BT /F${bold?2:1} ${sz} Tf ${r} ${g} ${b} rg ${x.toFixed(1)} ${y.toFixed(1)} Td (${clean(s)}) Tj ET\n`; };
+  const rect=(x,y,w,h,r,g,b)=>{ C+=`${r} ${g} ${b} rg ${x.toFixed(1)} ${y.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f\n`; };
+  const line=(x1,y1,x2,y2,lw,r,g,b,dash)=>{ C+=(dash?`[${dash}] 0 d `:"")+`${r} ${g} ${b} RG ${lw} w ${x1.toFixed(1)} ${y1.toFixed(1)} m ${x2.toFixed(1)} ${y2.toFixed(1)} l S`+(dash?" [] 0 d":"")+"\n"; };
+  function plot(env,nenv,x0,yBot,W,Hh,cr,cg,cb,ghost,gn,limit,limw){
+    let ymax=1e-6; for(let i=0;i<nenv;i++) if(env[i]*rv>ymax)ymax=env[i]*rv; if(limit>0&&limit>ymax)ymax=limit; ymax*=1.1;
+    rect(x0,yBot,W,Hh,0.043,0.055,0.063);
+    for(let mm=10;mm<ymax;mm+=10){ const y=yBot+Hh*(mm/ymax); line(x0,y,x0+W,y,0.5,0.29,0.33,0.38,"2 3"); txt(x0+2,y+1.5,6.5,0,0.42,0.47,0.52,String(mm)); }
+    if(ghost){ let gmax=1e-6; for(let i=0;i<gn;i++) if(ghost[i]*rv>gmax)gmax=ghost[i]*rv; C+="0.914 0.651 0.235 RG 0.6 w ";
+      for(let i=0;i<gn;i++){ const x=x0+W*i/(gn-1), y=yBot+Hh*(0.95*ghost[i]*rv/gmax); C+=`${x.toFixed(1)} ${y.toFixed(1)} ${i?"l":"m"} `; } C+="S\n"; }
+    C+=`${(cr*0.42).toFixed(3)} ${(cg*0.42).toFixed(3)} ${(cb*0.42).toFixed(3)} rg ${x0.toFixed(1)} ${yBot.toFixed(1)} m `;
+    for(let i=0;i<nenv;i++){ const x=x0+W*i/(nenv-1), y=yBot+Hh*(env[i]*rv/ymax); C+=`${x.toFixed(1)} ${y.toFixed(1)} l `; } C+=`${(x0+W).toFixed(1)} ${yBot.toFixed(1)} l h f\n`;
+    C+=`${cr} ${cg} ${cb} RG 1.1 w `; for(let i=0;i<nenv;i++){ const x=x0+W*i/(nenv-1), y=yBot+Hh*(env[i]*rv/ymax); C+=`${x.toFixed(1)} ${y.toFixed(1)} ${i?"l":"m"} `; } C+="S\n";
+    if(limit>0){ const y=yBot+Hh*(limit/ymax); line(x0,y,x0+W,y,1,0.894,0.416,0.353,"4 3");
+      txt(x0+3,y+3,7,0,0.894,0.416,0.353,`Limit ${limit.toFixed(1)} ${MU}m vert → groove min. ${limw} ${MU}m wide`);
+      for(let i=0;i<nenv;i++) if(env[i]*rv>limit){ const x=x0+W*i/(nenv-1); rect(x,yBot+Hh-7,W/(nenv-1)+0.6,7,0.894,0.416,0.353); } }
+    tracks.forEach((t,i)=>{ const x=x0+W*t.off/total; if(i>0) line(x,yBot,x,yBot+Hh,0.5,0.541,0.592,0.639,"2 3"); txt(x+2,yBot+3,7,0,0.541,0.592,0.639,String(i+1)); });
+    txt(x0+W-42,yBot+Hh-9,7,0,0.37,0.42,0.46,`${ymax.toFixed(0)} ${MU}m`);
+  }
+  const stamp=new Date().toISOString().slice(0,16).replace("T"," ");
+  txt(ML,Y(50),15,1,0.90,0.93,0.95,"Groove Excursion Analysis"); txt(MR-150,Y(48),8,0,0.45,0.50,0.55,stamp);
+  let yt=66;
+  txt(ML,Y(yt),8,0,0.55,0.60,0.66,`Reference ${P.rv.toFixed(2)} cm/s @1 kHz${P.rdl?("  RDL "+P.rdl.toFixed(1)+" dB  (eff "+rv.toFixed(2)+" cm/s)"):""}  |  groove width ${P.w}  land ${P.st}  min ${P.wmin} ${MU}m  |  Subsonic ${P.fc} Hz  |  Gap ${P.gap} s`); yt+=8;
+  line(ML,Y(yt),MR,Y(yt),0.6,0.173,0.204,0.239); yt+=16;
+  txt(ML,Y(yt),10,1,0.914,0.651,0.235,"LATERAL  -  Pitch & Space"); yt+=15;
+  txt(ML,Y(yt),8.5,0,0.90,0.93,0.95,`Peak ${peakL.toFixed(1)} ${MU}m    ${OE} ${meanL.toFixed(1)} ${MU}m    Groove pitch ${OE} ${pPitch.toFixed(0)} / Peak ${pkPitch.toFixed(0)} ${MU}m    PitchBox 2×Preview Peak ${(2*peakL).toFixed(0)} / ${OE} ${(2*meanL).toFixed(0)}`); yt+=8;
+  plot(lat.env,lat.nenv,ML,Y(yt+98),CW,98,0.914,0.651,0.235,null,0,0,0);
+  txt(ML,Y(yt+107),7,0,0.37,0.42,0.46,"0:00"); txt(MR-24,Y(yt+107),7,0,0.37,0.42,0.46,mmss(dur)); yt+=116;
+  txt(ML,Y(yt),10,1,0.353,0.663,0.902,"VERTIKAL  -  depthnmodulation (L-R)"); yt+=15;
+  txt(ML,Y(yt),8.5,0,0.90,0.93,0.95,`Peak ${peakV.toFixed(1)} ${MU}m    ${OE} ${meanV.toFixed(1)} ${MU}m    Min. groove width ${minWidth.toFixed(1)} ${MU}m (${vstat})    Vert/Lat ${(peakL>0?peakV/peakL*100:0).toFixed(0)}%`); yt+=9;
+  txt(ML,Y(yt),7,0,0.45,0.50,0.55,`blue curve = vertical excursion in ${MU}m  -  above the red limit the groove gets narrower than the minimum`); yt+=6;
+  plot(ver.env,ver.nenv,ML,Y(yt+98),CW,98,0.353,0.663,0.902,lat.env,lat.nenv,vertLimit,P.wmin);
+  txt(ML,Y(yt+107),7,0,0.37,0.42,0.46,"0:00"); txt(MR-24,Y(yt+107),7,0,0.37,0.42,0.46,mmss(dur)); yt+=118;
+  let tl=0,tv=0; for(let b=0;b<BANDS.length;b++){tl+=lat.bands[b];tv+=ver.bands[b];} if(tl<=0)tl=1; if(tv<=0)tv=1;
+  txt(ML,Y(yt),9,1,0.55,0.60,0.66,"Octave bands ( < 3 kHz )"); yt+=13;
+  const colV=ML+CW/2+8; txt(ML,Y(yt),7.5,0,0.914,0.651,0.235,"lateral"); txt(colV,Y(yt),7.5,0,0.353,0.663,0.902,"vertical"); yt+=11;
+  for(let b=0;b<BANDS.length;b++){ const y=yt+b*11, plp=100*lat.bands[b]/tl, pvp=100*ver.bands[b]/tv, bw=64;
+    txt(ML,Y(y+7),7,0,0.55,0.60,0.66,BANDS[b][2]+" Hz"); rect(ML+42,Y(y+7.5),bw,6,0.063,0.078,0.090); rect(ML+42,Y(y+7.5),bw*plp/100,6,0.34,0.878,0.741); txt(ML+42+bw+4,Y(y+7),7,0,0.90,0.93,0.95,plp.toFixed(0)+"%");
+    txt(colV,Y(y+7),7,0,0.55,0.60,0.66,BANDS[b][2]+" Hz"); rect(colV+42,Y(y+7.5),bw,6,0.063,0.078,0.090); rect(colV+42,Y(y+7.5),bw*pvp/100,6,0.353,0.663,0.902); txt(colV+42+bw+4,Y(y+7),7,0,0.90,0.93,0.95,pvp.toFixed(0)+"%"); }
+  yt+=BANDS.length*11+12;
+  txt(ML,Y(yt),9,1,0.55,0.60,0.66,"Per track"); yt+=13;
+  txt(ML,Y(yt),7,0,0.37,0.42,0.46,"#"); txt(ML+18,Y(yt),7,0,0.37,0.42,0.46,"Track"); txt(ML+300,Y(yt),7,0,0.37,0.42,0.46,"Duration");
+  txt(ML+358,Y(yt),7,0,0.914,0.651,0.235,`Lat µm`); txt(ML+412,Y(yt),7,0,0.353,0.663,0.902,`Vert µm`); txt(ML+470,Y(yt),7,0,0.55,0.60,0.66,"EE < Hz"); yt+=3;
+  line(ML,Y(yt),MR,Y(yt),0.4,0.173,0.204,0.239); yt+=10;
+  const shown=Math.min(tracks.length,12);
+  for(let i=0;i<shown;i++){ const t=tracks[i];
+    txt(ML,Y(yt),8,0,0.90,0.93,0.95,String(i+1)); txt(ML+18,Y(yt),8,0,0.90,0.93,0.95,(t.base||t.name).slice(0,50)); txt(ML+300,Y(yt),8,0,0.65,0.70,0.75,mmss(t.durS));
+    txt(ML+358,Y(yt),8,0,0.914,0.651,0.235,t.latUm.toFixed(1));
+    txt(ML+412,Y(yt),8,0,(t.flag?0.894:0.353),(t.flag?0.416:0.663),(t.flag?0.353:0.902),t.vertUm.toFixed(1));
+    txt(ML+470,Y(yt),8,0,(t.flag?0.894:0.37),(t.flag?0.416:0.42),(t.flag?0.353:0.46),t.flag?String(t.ee):"-"); yt+=12; }
+  if(tracks.length>shown){ txt(ML+18,Y(yt),7,0,0.45,0.50,0.55,`... and ${tracks.length-shown} more`); yt+=12; }
+  yt+=8;
+  txt(ML,Y(yt),9,1,0.55,0.60,0.66,"Does it fit?   (available time at avg groove pitch)"); yt+=12;
+  txt(ML,Y(yt),7.5,0,0.45,0.50,0.55,"Level: +dB = headroom   |   too long: reduction needed"); yt+=12;
+  FMT.forEach(F=>{ const band=(F[1]-F[2])/2, a33=band/(pPitch/1000)*TREV[0], a45=band/(pPitch/1000)*TREV[1];
+    const h33=levelDb(band,TREV[0],dur,P.w+P.st,meanL), h45=levelDb(band,TREV[1],dur,P.w+P.st,meanL);
+    const s=`${F[0].padEnd(4)}  band ${band.toFixed(1)} mm    33 1/3: ${mmss(a33)}  ${fitTxt(h33,rv,dur<=a33)}     45: ${mmss(a45)}  ${fitTxt(h45,rv,dur<=a45)}`;
+    const fit=dur<=a33; txt(ML,Y(yt),8.5,0,fit?0.34:0.894,fit?0.878:0.416,fit?0.741:0.353,s); yt+=13; });
+  yt+=8; line(ML,Y(yt),MR,Y(yt),0.5,0.173,0.204,0.239); yt+=14;
+  const nomD=P.w/2, shD=nomD-peakV, limD=P.wmin/2;
+  txt(ML,Y(yt),9,1,0.55,0.60,0.66,"Depth view   (90-deg stylus:  width = 2 x depth)"); yt+=6;
+  const s2=1.4, cx=ML+62, surfY=Y(yt+8);
+  line(ML+8,surfY,ML+116,surfY,0.6,0.35,0.40,0.45);
+  const nhw=(P.w/2)*s2, nd=nomD*s2; C+=`0.42 0.48 0.53 RG 1 w ${(cx-nhw).toFixed(1)} ${surfY.toFixed(1)} m ${cx.toFixed(1)} ${(surfY-nd).toFixed(1)} l ${(cx+nhw).toFixed(1)} ${surfY.toFixed(1)} l S\n`;
+  const shw=(minWidth/2)*s2, shd=shD*s2; C+=`0.894 0.416 0.353 RG 1.3 w ${(cx-shw).toFixed(1)} ${surfY.toFixed(1)} m ${cx.toFixed(1)} ${(surfY-shd).toFixed(1)} l ${(cx+shw).toFixed(1)} ${surfY.toFixed(1)} l S\n`;
+  const lww=(P.wmin/2)*s2; C+=`0.55 0.60 0.66 RG 0.6 w [2 2] 0 d ${(cx-lww).toFixed(1)} ${(surfY+3).toFixed(1)} m ${(cx-lww).toFixed(1)} ${(surfY-7).toFixed(1)} l ${(cx+lww).toFixed(1)} ${(surfY+3).toFixed(1)} m ${(cx+lww).toFixed(1)} ${(surfY-7).toFixed(1)} l S [] 0 d\n`;
+  const lx=ML+140, ly=yt+2;
+  txt(lx,Y(ly),8,0,0.42,0.48,0.53,`nominal:  depth ${nomD.toFixed(1)} / width ${P.w} ${MU}m`);
+  txt(lx,Y(ly+13),8,0,0.894,0.416,0.353,`at peak: depth ${shD.toFixed(1)} / width ${minWidth.toFixed(1)} ${MU}m${minWidth<P.wmin?" (< min!)":""}`);
+  txt(lx,Y(ly+26),8,0,0.55,0.60,0.66,`Limit:   depth ${limD.toFixed(1)} / width ${P.wmin} ${MU}m`);
+  yt+=52;
+  let maxEE=0, eelist=[]; tracks.forEach((t,i)=>{ if(t.flag){ if(t.ee>maxEE)maxEE=t.ee; eelist.push(`#${i+1}(${t.ee} Hz)`);} });
+  txt(ML,Y(yt),9,1,0.55,0.60,0.66,"Elliptical EQ (EE) - Recommendation"); yt+=13;
+  if(maxEE>0){ txt(ML,Y(yt),8.5,0,0.914,0.651,0.235,`Kritische Track: gegenphasigen Bass monoisieren unter ~${maxEE} Hz.   Affected: ${eelist.join(", ")}`); yt+=12;
+    txt(ML,Y(yt),7.5,0,0.45,0.50,0.55,"(EE freq = up to where ~80% of vertical energy sits; above ~250 Hz the stereo image narrows audibly)"); }
+  else txt(ML,Y(yt),8.5,0,0.34,0.878,0.741,"Nicht noetig - Vertikalauslenkung bleibt bei allen Trackn unter der Grenze.");
+  txt(ML,Y(824),7,0,0.37,0.42,0.46,"excursion - Groove Excursion Analysis - FloKaSon");
+  txt(MR-92,Y(824),7,0,0.37,0.42,0.46,`Total duration ${mmss(dur)}`);
+
+  let pdf="", off=[]; const add=s=>pdf+=s;
+  add("%PDF-1.4\n");
+  off[1]=pdf.length; add("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  off[2]=pdf.length; add("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  off[3]=pdf.length; add("3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>\nendobj\n");
+  off[4]=pdf.length; add("4 0 obj\n<< /Length "+C.length+" >>\nstream\n"+C+"\nendstream\nendobj\n");
+  off[5]=pdf.length; add("5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n");
+  off[6]=pdf.length; add("6 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n");
+  const xref=pdf.length; add("xref\n0 7\n0000000000 65535 f \n");
+  for(let i=1;i<=6;i++) add(String(off[i]).padStart(10,"0")+" 00000 n \n");
+  add("trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n");
+  const bytes=new Uint8Array(pdf.length); for(let i=0;i<pdf.length;i++) bytes[i]=pdf.charCodeAt(i)&0xff;
+  return bytes;
+}
+function downloadPdf(){ if(!LAST)return; const b=new Blob([buildPdf(LAST)],{type:"application/pdf"});
+  const u=URL.createObjectURL(b); const a=document.createElement("a"); a.href=u; a.download="report.pdf"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); }
+document.getElementById("pdf").addEventListener("click",downloadPdf);
+
+// ---------- Auto-Log an pitchlog.php (ohne Knopf, wie zuvor) ----------
+async function sendLog(D){
+  const {P,tracks,lat,ver,total}=D, rv=P.rvEff, dur=total/SR;
+  const peakL=lat.peak*rv, meanL=envMean(lat.env)*rv, peakV=ver.peak*rv, meanV=envMean(ver.env)*rv;
+  const pPitch=P.w+P.st+2*(meanL+meanV), pkPitch=P.w+P.st+2*(peakL+peakV), minWidth=P.w-2*peakV, vertLimit=Math.max(0,(P.w-P.wmin)/2);
+  let tl=0,tv=0; for(let b=0;b<BANDS.length;b++){tl+=lat.bands[b];tv+=ver.bands[b];} if(tl<=0)tl=1; if(tv<=0)tv=1;
+  const payload={ note:"", titles:tracks.map(t=>t.name), dur_s:+dur.toFixed(1),
+    params:{refVel:rv,fc:P.fc,basis:P.w,steg:P.st,wmin:P.wmin,gap:P.gap},
+    lateral:{peak:+peakL.toFixed(1),mean:+meanL.toFixed(1),pitch:Math.round(pPitch),pitch_peak:Math.round(pkPitch),pbox_peak:Math.round(2*peakL),pbox_mean:Math.round(2*meanL)},
+    vertical:{peak:+peakV.toFixed(1),mean:+meanV.toFixed(1),min_width:+minWidth.toFixed(1),vert_limit:+vertLimit.toFixed(1),ratio:Math.round(peakL>0?peakV/peakL*100:0)},
+    bands_lat:BANDS.map((B,i)=>({hz:B[2],pct:Math.round(100*lat.bands[i]/tl)})),
+    bands_ver:BANDS.map((B,i)=>({hz:B[2],pct:Math.round(100*ver.bands[i]/tv)})),
+    per_track:tracks.map((t,i)=>({idx:i+1,name:t.name,dur:mmss(t.durS),lat_um:+t.latUm.toFixed(1),vert_um:+t.vertUm.toFixed(1),ee_hz:t.ee,needs_ee:t.flag})),
+    plot_lateral:document.getElementById("cLat").toDataURL("image/png"),
+    plot_vertical:document.getElementById("cVer").toDataURL("image/png") };
+  try{ const pdf=buildPdf(D); let b=""; const c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    for(let i=0;i<pdf.length;i+=3){ const a0=pdf[i],a1=pdf[i+1]??0,a2=pdf[i+2]??0,t=(a0<<16)|(a1<<8)|a2;
+      b+=c[t>>18&63]+c[t>>12&63]+(i+1<pdf.length?c[t>>6&63]:"=")+(i+2<pdf.length?c[t&63]:"="); }
+    payload.report_pdf="data:application/pdf;base64,"+b; }catch(e){ console.warn("PDF for log failed",e); }
+  const ls=document.getElementById("logstatus"); ls.textContent="Log: sending…"; ls.style.color="var(--muted2)";
+  try{ const r=await fetch("pitchlog.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d=await r.json().catch(()=>({}));
+    if(r.ok&&d.ok){ ls.textContent="Log: saved "+(d.id||""); ls.style.color="var(--phos)"; }
+    else ls.textContent="Log: unexpected response";
+  }catch(e){ ls.textContent="Log: no server (offline/file://)"; }
+}
+</script>
+</body>
+</html>

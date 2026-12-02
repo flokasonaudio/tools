@@ -1,0 +1,1382 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kingston DubplateCutter Manual</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap">
+
+<style>
+/* ── Layout: sidebar nav + scrollable content ── */
+:root {
+  --bg:       #0f1115;
+  --bg2:      #181b22;
+  --bg3:      #1f2330;
+  --border:   #2a2f3d;
+  --fg:       #d8dce8;
+  --fg2:      #8b93a8;
+  --accent:   #c8903a;   /* lacquer amber */
+  --accent2:  #4a9eca;   /* signal blue */
+  --red:      #e05050;
+  --green:    #4db87a;
+  --yellow:   #d4b84a;
+  --purple:   #9a74c8;
+  --head-h:   52px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg:     #f5f3ef;
+    --bg2:    #ffffff;
+    --bg3:    #ede9e2;
+    --border: #d4cfc5;
+    --fg:     #1a1c22;
+    --fg2:    #5a5f72;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg:     #f5f3ef;
+  --bg2:    #ffffff;
+  --bg3:    #ede9e2;
+  --border: #d4cfc5;
+  --fg:     #1a1c22;
+  --fg2:    #5a5f72;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ── App shell ── */
+.app {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sidebar-logo {
+  padding: 18px 16px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 2px;
+}
+.sidebar-logo p {
+  font-size: 11px;
+  color: var(--fg2);
+  margin: 0;
+}
+nav { padding: 10px 0; flex: 1; }
+.nav-section { padding: 10px 16px 4px; font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--fg2); }
+.nav-link {
+  display: block;
+  padding: 6px 16px 6px 20px;
+  font-size: 12.5px;
+  color: var(--fg2);
+  text-decoration: none;
+  border-left: 2px solid transparent;
+  transition: color .15s, border-color .15s, background .15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav-link:hover { color: var(--fg); background: var(--bg3); }
+.nav-link.active { color: var(--accent); border-left-color: var(--accent); background: var(--bg3); font-weight: 500; }
+
+/* ── Main content ── */
+.main {
+  flex: 1;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  min-width: 0;
+}
+
+.content {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 36px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px));
+  padding-block: 36px 60px;
+}
+
+/* ── Sections ── */
+.section { margin-bottom: 56px; }
+.section-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--fg);
+  margin: 0 0 16px;
+  text-wrap: balance;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+  margin: 24px 0 8px;
+  text-wrap: balance;
+}
+p { margin: 0 0 10px; color: var(--fg); }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent2);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-body { font-size: 13px; color: var(--fg2); line-height: 1.55; }
+.card-body b { color: var(--fg); }
+
+/* ── State machine ── */
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.state-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.state-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.state-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.state-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+}
+.state-body { padding: 10px 14px; font-size: 12px; color: var(--fg2); line-height: 1.5; }
+.state-body b { color: var(--fg); }
+
+/* ── Test modes ── */
+.test-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.test-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.test-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+.test-header {
+  display: flex; gap: 10px; align-items: center;
+  padding: 10px 14px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+}
+.test-title { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; color: var(--fg); }
+.test-body { padding: 10px 14px; font-size: 12px; color: var(--fg2); line-height: 1.5; }
+.test-body b { color: var(--fg); }
+
+/* ── Keys table ── */
+.key-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+.key-table th {
+  background: var(--bg3);
+  color: var(--fg2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.key-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+  color: var(--fg2);
+  vertical-align: top;
+}
+.key-table td b { color: var(--fg); }
+.key-table tr:last-child td { border-bottom: none; }
+kbd {
+  display: inline-block;
+  padding: 2px 7px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+/* ── Connector diagrams ── */
+.connector-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+.connector-block { flex: 1 1 240px; min-width: 0; }
+.connector-label {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--fg2);
+  margin-bottom: 10px;
+}
+svg text { font-family: 'JetBrains Mono', monospace; }
+
+/* ── PCB connectors ── */
+.pcb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.pcb-block {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.pcb-header {
+  padding: 10px 14px;
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent2);
+}
+.pcb-pin-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.pcb-pin-row:last-child { border-bottom: none; }
+.pcb-pnum {
+  width: 32px;
+  text-align: center;
+  padding: 5px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--fg2);
+  background: var(--bg3);
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.pcb-pname {
+  flex: 1;
+  padding: 5px 10px;
+  color: var(--fg);
+}
+.pcb-pname.gnd { color: var(--fg2); }
+.pcb-pname.pwr { color: var(--yellow); }
+.pcb-pname.sig { color: var(--accent2); }
+.pcb-pname.ctrl { color: var(--green); }
+.pcb-pname.mute { color: var(--red); }
+.pcb-pin-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.pcb-pin-pair .pcb-pnum { border-left: 1px solid var(--border); }
+
+/* ── Params table ── */
+.param-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; font-size: 12.5px; }
+.param-table th {
+  background: var(--bg3);
+  color: var(--fg2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 8px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.param-table td { padding: 7px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.param-table td:first-child { font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 12px; }
+.param-table td:last-child { color: var(--fg2); }
+.param-table tr:last-child td { border-bottom: none; }
+
+/* ── Warning / note ── */
+.note {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg2));
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: 6px;
+  font-size: 12.5px;
+  color: var(--fg);
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+.note .icon { font-size: 16px; flex-shrink: 0; }
+
+/* ── Intro hero ── */
+.hero {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  padding: 20px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 28px;
+}
+.hero-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+.hero-badge-inner {
+  width: 56px; height: 56px;
+  border-radius: 10px;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px; font-weight: 700;
+  color: #fff;
+  text-align: center;
+  letter-spacing: .02em;
+  line-height: 1.2;
+}
+.hero-text h3 { margin: 0 0 4px; font-size: 17px; }
+.hero-text p { margin: 0; font-size: 13px; color: var(--fg2); }
+
+/* ── Block diagram ── */
+.blockdiag { margin-bottom: 20px; overflow-x: auto; }
+
+/* ── Lang toggle ── */
+.lang-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 16px 6px;
+  padding: 6px 10px;
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--fg2);
+  text-transform: uppercase;
+  transition: color .15s, border-color .15s;
+  width: calc(100% - 32px);
+  justify-content: center;
+}
+.lang-btn:hover { color: var(--fg); border-color: var(--accent); }
+.lang-btn span { font-size: 14px; }
+
+/* ── Mobile ── */
+.menu-btn {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 100;
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  width: 36px; height: 36px;
+  cursor: pointer;
+  color: #fff;
+  font-size: 18px;
+  align-items: center;
+  justify-content: center;
+}
+@media (max-width: 640px) {
+  .menu-btn { display: flex; }
+  .sidebar {
+    position: fixed;
+    left: -220px;
+    top: 0; bottom: 0;
+    z-index: 90;
+    transition: left .2s;
+  }
+  .sidebar.open { left: 0; }
+  .content { padding-top: 56px; }
+  .state-grid, .test-grid { grid-template-columns: 1fr; }
+  .pcb-grid { grid-template-columns: 1fr; }
+  .connector-wrap { flex-direction: column; }
+}
+</style>
+
+<button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+
+<div class="app">
+  <!-- Sidebar nav -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <h1>DubplateCutter</h1>
+      <p>Kingston · VC200 · SC99</p>
+    </div>
+    <nav>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">
+        <span id="langFlag">🇬🇧</span> <span id="langLabel">English</span>
+      </button>
+      <div class="nav-section" data-i18n="nav_sys">System</div>
+      <a class="nav-link active" href="#overview" data-i18n="nav_overview">Übersicht</a>
+      <a class="nav-link" href="#blockdiagram" data-i18n="nav_block">Blockdiagramm</a>
+      <div class="nav-section" data-i18n="nav_op">Betrieb</div>
+      <a class="nav-link" href="#states" data-i18n="nav_states">Betriebsmodi</a>
+      <a class="nav-link" href="#keys" data-i18n="nav_keys">Tastenfunktionen</a>
+      <a class="nav-link" href="#params" data-i18n="nav_params">Parameter</a>
+      <div class="nav-section">Firmware</div>
+      <a class="nav-link" href="#testmodes" data-i18n="nav_test">Testmodi (ADJ1–10)</a>
+      <div class="nav-section" data-i18n="nav_conn">Stecker</div>
+      <a class="nav-link" href="#sc99">SC99 DB15</a>
+      <a class="nav-link" href="#db25">VC200 DB25</a>
+      <a class="nav-link" href="#pcb">PCB JP100/101/112</a>
+      <div class="nav-section" data-i18n="nav_maint">Wartung</div>
+      <a class="nav-link" href="#troubleshooting">Troubleshooting</a>
+      <a class="nav-link" href="#tips" data-i18n="nav_tips">Tips &amp; Betrieb</a>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <main class="main" id="mainContent">
+    <div class="content">
+
+      <!-- OVERVIEW -->
+      <section class="section" id="overview">
+        <div class="section-eyebrow" data-i18n="ov_ey">System</div>
+        <h2 data-i18n="ov_h">Vinylium Kingston DubplateCutter</h2>
+        <div class="hero">
+          <div class="hero-badge">
+            <div class="hero-badge-inner">VC<br>200</div>
+          </div>
+          <div class="hero-text">
+            <h3 data-i18n="ov_hero_h">Komplettes Stereo-Schnittsystem</h3>
+            <p data-i18n="ov_hero_p">Firmware V0.90 · PIC16F876 · StuKa Engineering / Vinylium GmbH · 2000–2005<br>Passend für Technics SL1200/1210 MkII/MkIII Plattenspieler</p>
+          </div>
+        </div>
+        <div class="state-grid">
+          <div class="card">
+            <div class="card-title" data-i18n="ov_c1t">① Plattenspieler</div>
+            <div class="card-body" data-i18n="ov_c1b">Technics SP1200/1210 MkII. Gummimatte original (5.9 mm, sftg172-01). Betrieb bei 33 oder 45 rpm.</div>
+          </div>
+          <div class="card">
+            <div class="card-title" data-i18n="ov_c2t">② Overhead-Mechanik</div>
+            <div class="card-body" data-i18n="ov_c2b">Trägt den Schneidkopf von aussen nach innen. Präzisions-Gewindespindel, computergesteuert. Zwei polierte Inox-Führungsstangen. Verbindung zum VC200 via <b>DB25</b>.</div>
+          </div>
+          <div class="card">
+            <div class="card-title" data-i18n="ov_c3t">③ Schneidkopf SC99</div>
+            <div class="card-body" data-i18n="ov_c3b">Feedback-geregelter Kopf (ähnlich Neumann SX-74). 2 × Antriebsspule + Feedback-Spule. Saphir-Stylus (KMH-74 kompatibel). Verbindung via <b>DB15</b>.</div>
+          </div>
+          <div class="card">
+            <div class="card-title" data-i18n="ov_c4t">④ VC200 Elektronik</div>
+            <div class="card-body" data-i18n="ov_c4b">RIAA-Encoder, Elliptikfilter, Phono-Preamp, Leistungsverstärker, PPM-Anzeige, Motorsteuerung. Eingang 0.775 V = 0 dB. Pickup-Eingang 5 mV = 0 dB @ 5 cm/s.</div>
+          </div>
+        </div>
+        <div class="note"><span class="icon">⚠</span> <span data-i18n="ov_warn">Stylus-Lebensdauer ca. 15–20 Stunden. Chip ist hochentflammbar — niemals während des Schnitts rauchen. Chip in Glas mit Wasser aufbewahren.</span></div>
+      </section>
+
+      <!-- BLOCK DIAGRAM -->
+      <section class="section" id="blockdiagram">
+        <div class="section-eyebrow" data-i18n="bd_ey">System</div>
+        <h2 data-i18n="bd_h">Blockdiagramm VC200</h2>
+        <div class="blockdiag">
+          <svg viewBox="0 0 700 310" width="100%" style="max-width:700px; display:block;">
+            <defs>
+              <marker id="arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                <path d="M0,0 L6,3 L0,6 Z" fill="#4a9eca"/>
+              </marker>
+            </defs>
+            <!-- Background -->
+            <rect x="0" y="0" width="700" height="310" fill="none"/>
+            <!-- VC200 box -->
+            <rect x="130" y="10" width="420" height="280" rx="8" fill="none" stroke="#2a2f3d" stroke-width="1.5" stroke-dasharray="6,3"/>
+            <text x="340" y="302" text-anchor="middle" fill="#5a5f72" font-size="10">VC200 Cutting Electronics</text>
+
+            <!-- External nodes -->
+            <!-- Inputs left -->
+            <rect x="4" y="40" width="68" height="22" rx="4" fill="#1f2330" stroke="#2a2f3d"/>
+            <text x="38" y="55" text-anchor="middle" fill="#8b93a8" font-size="9">PickUp/Phono</text>
+            <rect x="4" y="80" width="68" height="22" rx="4" fill="#1f2330" stroke="#2a2f3d"/>
+            <text x="38" y="95" text-anchor="middle" fill="#8b93a8" font-size="9">Line In</text>
+
+            <!-- FB Preamp -->
+            <rect x="142" y="30" width="78" height="26" rx="4" fill="#1f2330" stroke="#4a9eca" stroke-width="1.2"/>
+            <text x="181" y="47" text-anchor="middle" fill="#4a9eca" font-size="10">FB PreAmp</text>
+            <!-- Phono Pre -->
+            <rect x="142" y="68" width="78" height="26" rx="4" fill="#1f2330" stroke="#4a9eca" stroke-width="1.2"/>
+            <text x="181" y="85" text-anchor="middle" fill="#4a9eca" font-size="10">Phono Pre</text>
+            <!-- Elliptic EQ -->
+            <rect x="142" y="106" width="78" height="26" rx="4" fill="#1f2330" stroke="#8b93a8" stroke-width="1"/>
+            <text x="181" y="123" text-anchor="middle" fill="#8b93a8" font-size="10">Elliptic EQ</text>
+            <!-- RIAA Encoder -->
+            <rect x="246" y="106" width="82" height="26" rx="4" fill="#1f2330" stroke="#8b93a8" stroke-width="1"/>
+            <text x="287" y="123" text-anchor="middle" fill="#8b93a8" font-size="10">RIAA Encoder</text>
+            <!-- Mixer -->
+            <rect x="346" y="96" width="60" height="26" rx="4" fill="#1f2330" stroke="#8b93a8" stroke-width="1"/>
+            <text x="376" y="113" text-anchor="middle" fill="#8b93a8" font-size="10">Mixer</text>
+            <!-- Power Amp -->
+            <rect x="424" y="96" width="68" height="26" rx="4" fill="#1f2330" stroke="#c8903a" stroke-width="1.2"/>
+            <text x="458" y="113" text-anchor="middle" fill="#c8903a" font-size="10">Power Amp</text>
+            <!-- MonOut -->
+            <rect x="424" y="52" width="68" height="22" rx="4" fill="#1f2330" stroke="#8b93a8" stroke-width="1"/>
+            <text x="458" y="67" text-anchor="middle" fill="#8b93a8" font-size="10">Monitor Out</text>
+            <!-- Peak Det -->
+            <rect x="246" y="150" width="82" height="26" rx="4" fill="#1f2330" stroke="#d4b84a" stroke-width="1"/>
+            <text x="287" y="167" text-anchor="middle" fill="#d4b84a" font-size="10">Peak Detector</text>
+            <!-- µP -->
+            <rect x="346" y="150" width="60" height="26" rx="4" fill="#1f2330" stroke="#c8903a" stroke-width="1.5"/>
+            <text x="376" y="167" text-anchor="middle" fill="#c8903a" font-size="10">µP (PIC)</text>
+            <!-- Meter -->
+            <rect x="424" y="150" width="68" height="26" rx="4" fill="#1f2330" stroke="#4db87a" stroke-width="1"/>
+            <text x="458" y="167" text-anchor="middle" fill="#4db87a" font-size="10">PPM Meter</text>
+            <!-- Motor Ctrl -->
+            <rect x="346" y="195" width="60" height="26" rx="4" fill="#1f2330" stroke="#c8903a" stroke-width="1.2"/>
+            <text x="376" y="212" text-anchor="middle" fill="#c8903a" font-size="10">Motor Ctrl</text>
+
+            <!-- Cutterhead -->
+            <rect x="558" y="88" width="90" height="52" rx="6" fill="#1f2330" stroke="#c8903a" stroke-width="1.8"/>
+            <text x="603" y="110" text-anchor="middle" fill="#c8903a" font-size="11" font-weight="600">SC99</text>
+            <text x="603" y="128" text-anchor="middle" fill="#8b93a8" font-size="9">Cutterhead</text>
+            <!-- Overhead -->
+            <rect x="558" y="188" width="90" height="30" rx="6" fill="#1f2330" stroke="#8b93a8" stroke-width="1.2"/>
+            <text x="603" y="208" text-anchor="middle" fill="#8b93a8" font-size="10">Overhead</text>
+
+            <!-- Arrows -->
+            <!-- inputs → preamps -->
+            <line x1="72" y1="51" x2="142" y2="43" stroke="#4a9eca" stroke-width="1" marker-end="url(#arr)"/>
+            <line x1="72" y1="91" x2="142" y2="81" stroke="#4a9eca" stroke-width="1" marker-end="url(#arr)"/>
+            <line x1="72" y1="91" x2="142" y2="119" stroke="#4a9eca" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- FB back from cutterhead -->
+            <line x1="558" y1="102" x2="220" y2="43" stroke="#9a74c8" stroke-width="1" stroke-dasharray="4,2" marker-end="url(#arr)"/>
+            <!-- Phono → Mixer -->
+            <line x1="220" y1="81" x2="346" y2="109" stroke="#4a9eca" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- EQ → RIAA -->
+            <line x1="220" y1="119" x2="246" y2="119" stroke="#8b93a8" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- RIAA → Mixer -->
+            <line x1="328" y1="119" x2="346" y2="109" stroke="#8b93a8" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- Mixer → MonOut -->
+            <line x1="376" y1="96" x2="440" y2="74" stroke="#8b93a8" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- Mixer → PowerAmp -->
+            <line x1="406" y1="109" x2="424" y2="109" stroke="#c8903a" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- PowerAmp → Cutterhead -->
+            <line x1="492" y1="109" x2="558" y2="109" stroke="#c8903a" stroke-width="1.5" marker-end="url(#arr)"/>
+            <!-- RIAA → Peak Det -->
+            <line x1="287" y1="132" x2="287" y2="150" stroke="#d4b84a" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- Peak Det → µP -->
+            <line x1="328" y1="163" x2="346" y2="163" stroke="#d4b84a" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- µP → Meter -->
+            <line x1="406" y1="163" x2="424" y2="163" stroke="#4db87a" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- µP → MotorCtrl -->
+            <line x1="376" y1="176" x2="376" y2="195" stroke="#c8903a" stroke-width="1" marker-end="url(#arr)"/>
+            <!-- MotorCtrl → Overhead -->
+            <line x1="406" y1="208" x2="558" y2="208" stroke="#c8903a" stroke-width="1.5" marker-end="url(#arr)"/>
+            <!-- MonOut label -->
+            <text x="490" y="68" fill="#5a5f72" font-size="8">→ Hifi-Amp</text>
+          </svg>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="bd_mon_t">Monitor-Quellen (Frontseite wählbar)</div>
+          <div class="card-body" data-i18n="bd_mon_b"><b>IN</b> = Line-Signal (Eingang) · <b>FB</b> = Feedback-Signal des Schneidkopfs (was tatsächlich geschnitten wird) · <b>PU</b> = Pickup (sofortige Wiedergabe über Tonabnehmer)</div>
+        </div>
+      </section>
+
+      <!-- STATES -->
+      <section class="section" id="states">
+        <div class="section-eyebrow" data-i18n="st_ey">Betrieb</div>
+        <h2 data-i18n="st_h">Betriebsmodi (Zustandsmaschine)</h2>
+        <div class="state-grid">
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#5a5f72"></div><div class="state-name">STOP</div></div>
+            <div class="state-body" data-i18n="st_stop">Grundzustand nach Einschalten oder nach Schnitt. PWM = 0, Motor steht. <b>MODE</b>-Taste wählt Monitor-Quelle oder startet Parametermodus.</div>
+          </div>
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#4a9eca"></div><div class="state-name">WAIT</div></div>
+            <div class="state-body" data-i18n="st_wait">Bereit-Position. Feedscrew läuft bei festem Vorlauf-Pitch. Warten auf <b>REC</b>-Taste zum Starten.</div>
+          </div>
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#d4b84a"></div><div class="state-name">GO (Lead-In)</div></div>
+            <div class="state-body" data-i18n="st_go">Lead-In Rille. Fester Pitch (~800 µm), ca. 1 Tellerumdrehung. MARK-LED blinkt. Nach Ende → automatisch RUN.</div>
+          </div>
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#4db87a"></div><div class="state-name">RUN (Recording)</div></div>
+            <div class="state-body" data-i18n="st_run">Aufnahme läuft. Pitch wird dynamisch aus Peak-Auslenkung L+R berechnet. <b>MARK</b> schreibt Titel-Trenner, <b>FAST</b> startet Lead-Out, <b>STOP</b> beendet.</div>
+          </div>
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#c8903a"></div><div class="state-name">MARK</div></div>
+            <div class="state-body" data-i18n="st_mark">Titel-Trenner. Erhöhter Pitch (~800 µm) für einstellbare Zeit (0.3–1.5 s), dann zurück zu RUN.</div>
+          </div>
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#e05050"></div><div class="state-name">FAST (Lead-Out)</div></div>
+            <div class="state-body" data-i18n="st_fast">Auslauf-Rille. Pitch springt auf ~2.5 mm/Umdrehung bis Endschalter. Motor stoppt automatisch.</div>
+          </div>
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#9a74c8"></div><div class="state-name">LOCKGROOVE</div></div>
+            <div class="state-body" data-i18n="st_lock">Gesperrte Rille (Endlosrille). Pitch = 0, Kopf bleibt auf gleicher Rille. Timing über Tellerumdrehungs-Timer.</div>
+          </div>
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#4a9eca"></div><div class="state-name">FORWARD</div></div>
+            <div class="state-body" data-i18n="st_fwd">Manueller Vorschub. <b>FAST</b>-Taste hält: langsam dann schneller. Für manuelle Positionierung.</div>
+          </div>
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#5a5f72"></div><div class="state-name">MONITOR</div></div>
+            <div class="state-body" data-i18n="st_mon">Monitor-Kanal wechseln während Betrieb: IN → FB → PU. Kein Einfluss auf den Schnitt.</div>
+          </div>
+          <div class="state-card">
+            <div class="state-header"><div class="state-dot" style="background:#d4b84a"></div><div class="state-name">ADJUST</div></div>
+            <div class="state-body" data-i18n="st_adj">Parameter einstellen (Land, Width, RPM, MarkTime). Zugang via <b>MODE</b> lang drücken. Speichern via <b>START</b>.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KEYS -->
+      <section class="section" id="keys">
+        <div class="section-eyebrow" data-i18n="key_ey">Betrieb</div>
+        <h2 data-i18n="key_h">Tastenfunktionen</h2>
+        <h3 data-i18n="key_stop_h">STOP-Modus</h3>
+        <table class="key-table">
+          <thead><tr><th data-i18n="key_th1">Taste</th><th data-i18n="key_th2">Funktion</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>MODE</kbd> <span data-i18n="key_short">kurz</span></td><td data-i18n="key_stop_mode_s"><b>Monitor-Quelle wählen:</b> IN → FB → PU</td></tr>
+            <tr><td><kbd>MODE</kbd> ~1 s</td><td data-i18n="key_stop_mode_l"><b>Parameter-Modus</b> öffnen. Dann: <kbd>MODE</kbd> = nächster Parameter, <kbd>MARK</kbd> = +, <kbd>FAST</kbd> = −, <kbd>START</kbd> = Speichern, <kbd>STOP</kbd> = Abbrechen</td></tr>
+            <tr><td><kbd>START</kbd></td><td data-i18n="key_stop_start"><b>Aufnahme starten</b> (Lead-In, dann RUN). Taste halten bis Feedscrew läuft, dann loslassen.</td></tr>
+            <tr><td><kbd>FAST</kbd></td><td data-i18n="key_stop_fast"><b>Manueller Vorschub</b> (zuerst langsam, dann schneller)</td></tr>
+            <tr><td><kbd>MARK</kbd></td><td data-i18n="key_stop_mark"><b>MARK-Rille</b> schreiben (Titelabstand ~1 mm)</td></tr>
+          </tbody>
+        </table>
+        <h3 data-i18n="key_run_h">RUN-Modus (Aufnahme)</h3>
+        <table class="key-table">
+          <thead><tr><th data-i18n="key_th1">Taste</th><th data-i18n="key_th2">Funktion</th></tr></thead>
+          <tbody>
+            <tr><td><kbd>MODE</kbd> <span data-i18n="key_short">kurz</span></td><td data-i18n="key_run_mode_s">Monitor-Quelle wechseln: LINE → FEEDBACK → PICKUP</td></tr>
+            <tr><td><kbd>MODE</kbd> ~1 s</td><td data-i18n="key_run_mode_l">Land und Mark-Time während Aufnahme anpassen</td></tr>
+            <tr><td><kbd>START</kbd></td><td data-i18n="key_run_start">Keine Funktion</td></tr>
+            <tr><td><kbd>STOP</kbd></td><td data-i18n="key_run_stop"><b>Aufnahme beenden</b> → Lockgroove schreiben → Feedscrew stopp. <em>Dann sofort rechten Griff hoch!</em></td></tr>
+            <tr><td><kbd>FAST</kbd></td><td data-i18n="key_run_fast"><b>Lead-Out</b> einleiten (bis Endschalter)</td></tr>
+            <tr><td><kbd>MARK</kbd></td><td data-i18n="key_run_mark"><b>Titel-Trenner</b> schreiben (Pitch erhöht für Mark-Time)</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- PARAMS -->
+      <section class="section" id="params">
+        <div class="section-eyebrow" data-i18n="par_ey">Betrieb</div>
+        <h2 data-i18n="par_h">Einstellbare Parameter</h2>
+        <table class="param-table">
+          <thead><tr><th data-i18n="par_th1">Parameter</th><th data-i18n="par_th2">Bereich</th><th data-i18n="par_th3">Default</th><th data-i18n="par_th4">Beschreibung</th></tr></thead>
+          <tbody>
+            <tr><td>main</td><td>33 / 45 rpm</td><td>33</td><td data-i18n="par_main">Tellergeschwindigkeit und Peak-Hold ein/aus</td></tr>
+            <tr><td>land</td><td>4 – 120 µm</td><td>~20 µm</td><td data-i18n="par_land">Mindest-Rillenabstand (statische Grundkomponente)</td></tr>
+            <tr><td>width</td><td>50 – 120 µm</td><td>~70 µm</td><td data-i18n="par_width">Rillenbreite / Schneidtiefe (geometrischer Abstand)</td></tr>
+            <tr><td>mark pitch</td><td>400 – 1100 µm</td><td>800 µm</td><td data-i18n="par_mpitch">Pitch bei Lead-In und MARK-Trenner</td></tr>
+            <tr><td>mark time</td><td>0.3 – 1.5 s</td><td>1.0 s</td><td data-i18n="par_mtime">Dauer des erhöhten Pitch beim Titel-Trenner</td></tr>
+          </tbody>
+        </table>
+        <div class="note"><span class="icon">💾</span> <span data-i18n="par_note">Alle Parameter werden im EEPROM gespeichert (bleiben nach Ausschalten erhalten). Speichern mit <kbd>START</kbd> im Parametermodus.</span></div>
+      </section>
+
+      <!-- TEST MODES -->
+      <section class="section" id="testmodes">
+        <div class="section-eyebrow" data-i18n="tm_ey">Firmware</div>
+        <h2 data-i18n="tm_h">Testmodi ADJ1–ADJ10</h2>
+        <div class="note"><span class="icon">🔧</span><span data-i18n="tm_note"><b>Aktivierung:</b> <kbd>START</kbd> + <kbd>MODE</kbd> gleichzeitig beim Einschalten. Moduswahl: <kbd>MODE</kbd> drücken, dann <kbd>MARK</kbd> (+) / <kbd>FAST</kbd> (−). Rückkehr zu MAIN: <kbd>START</kbd> länger als 1 s → WDT-Reset.</span></div>
+        <div class="test-grid">
+          <div class="test-card"><div class="test-header"><div class="test-num">1</div><div class="test-title" data-i18n="tm1t">Endschalter, Mute &amp; RIAA</div></div><div class="test-body" data-i18n="tm1b">Zeigt PPM-Pegel laufend. Tasten schalten direkt: <b>REC</b> = Mute aus, <b>STOP</b> = Mute ein, <b>FAST</b> = RIAA aus, <b>MARK</b> = RIAA ein. Monitor-Kanal wählbar.</div></div>
+          <div class="test-card"><div class="test-header"><div class="test-num">2</div><div class="test-title" data-i18n="tm2t">Peak Gain Links (KpL)</div></div><div class="test-body" data-i18n="tm2b">ADC Peak Left → linke LED-Seite (DOT-Mode). <b>MARK</b> (+1) / <b>FAST</b> (−1) ändert KpL. <b>REC</b> speichert ins EEPROM mit Readback-Verify.</div></div>
+          <div class="test-card"><div class="test-header"><div class="test-num">3</div><div class="test-title" data-i18n="tm3t">Peak Gain Rechts (KpR)</div></div><div class="test-body" data-i18n="tm3b">Wie ADJ2, ADC Peak Right, rechte LED-Seite. KpR einstellen und speichern.</div></div>
+          <div class="test-card"><div class="test-header"><div class="test-num">4</div><div class="test-title" data-i18n="tm4t">Monitor Gain Links (KvuL)</div></div><div class="test-body" data-i18n="tm4b">ADC Monitor Left → PPM-Balken links. KvuL einstellen. <b>REC</b> speichert.</div></div>
+          <div class="test-card"><div class="test-header"><div class="test-num">5</div><div class="test-title" data-i18n="tm5t">Monitor Gain Rechts (KvuR)</div></div><div class="test-body" data-i18n="tm5b">Wie ADJ4, ADC Monitor Right. KvuR einstellen und speichern.</div></div>
+          <div class="test-card"><div class="test-header"><div class="test-num">6</div><div class="test-title" data-i18n="tm6t">Back-EMF Gain (Kemf)</div></div><div class="test-body" data-i18n="tm6b">Motor fährt 2 Umdrehungen bei 200 µm Pitch. Auto-Kalibrierung: Kemf wird aus Zeitabweichung berechnet. Manuell über <b>MARK/FAST</b> justierbar. <b>REC</b> speichert Kemf.</div></div>
+          <div class="test-card"><div class="test-header"><div class="test-num">7</div><div class="test-title" data-i18n="tm7t">Run-Offset (p_run)</div></div><div class="test-body" data-i18n="tm7b">PWM wird langsam erhöht bis Motor anläuft (Back-EMF-Schwelle). Mittelt Startschwelle → speichert als <b>p_run</b>.</div></div>
+          <div class="test-card"><div class="test-header"><div class="test-num">8</div><div class="test-title" data-i18n="tm8t">Stop-Offset (p_stop)</div></div><div class="test-body" data-i18n="tm8b">PWM wird gesenkt bis Motor stoppt. Mittelt Stoppschwelle → speichert als <b>p_stop</b>.</div></div>
+          <div class="test-card"><div class="test-header"><div class="test-num">9</div><div class="test-title" data-i18n="tm9t">Tacho / Geschwindigkeit</div></div><div class="test-body" data-i18n="tm9b">Motor läuft mit direktem PWM (MARK +6.25% / FAST −6.25%). Zeigt Tacho-Messwert (p_y) laufend.</div></div>
+          <div class="test-card"><div class="test-header"><div class="test-num">10</div><div class="test-title" data-i18n="tm10t">EEPROM Dump</div></div><div class="test-body" data-i18n="tm10b"><b>MARK/FAST</b> blättert durch alle EEPROM-Variablen (Adresse + 16-bit Inhalt). <b>REC</b> zeigt Aufnahme-Gesamtzeit, <b>STOP</b> zeigt Idle-Zeit.</div></div>
+        </div>
+      </section>
+
+      <!-- SC99 PINOUT -->
+      <section class="section" id="sc99">
+        <div class="section-eyebrow" data-i18n="sc99_ey">Stecker</div>
+        <h2 data-i18n="sc99_h">SC99 Schneidkopf — DB15 (Male, am Overhead)</h2>
+        <div class="note"><span class="icon">ℹ</span><span data-i18n="sc99_note">Der DB15-Stecker ist am Overhead-Mechanik oben montiert. Blick von vorne auf den <b>Stecker-Lötseite</b> (wie beim Einlöten). Stift 1 oben links in der oberen Reihe (8 Stifte), Stift 9 oben links in der unteren Reihe (7 Stifte).</span></div>
+        <div class="connector-wrap">
+          <div class="connector-block">
+            <div class="connector-label" data-i18n="sc99_diag_lbl">DB15 — Vorderansicht (Einbaustecker, Lötseite)</div>
+            <!-- DB15 Male connector graphic -->
+            <svg viewBox="0 0 320 180" width="100%" style="max-width:360px; display:block;">
+              <!-- Connector body -->
+              <rect x="20" y="30" width="280" height="120" rx="12" fill="#1a1c22" stroke="#4a9eca" stroke-width="2"/>
+              <!-- Locking screws -->
+              <circle cx="38" cy="90" r="10" fill="#1f2330" stroke="#2a2f3d" stroke-width="1.5"/>
+              <text x="38" y="94" text-anchor="middle" fill="#5a5f72" font-size="9">⬤</text>
+              <circle cx="282" cy="90" r="10" fill="#1f2330" stroke="#2a2f3d" stroke-width="1.5"/>
+              <text x="282" y="94" text-anchor="middle" fill="#5a5f72" font-size="9">⬤</text>
+
+              <!-- Pin definitions: DB15 has 2 rows: top 8 (1-8), bottom 7 (9-15) -->
+              <!-- Top row pins 1-8, x from 55 to 265, y=68 -->
+              <!-- Bottom row pins 9-15, x from 68 to 252, y=112 -->
+
+              <!-- Helper function via JS - draw pins inline -->
+              <!-- Top row: 8 pins -->
+              <!-- pin 1: Heat1 -->
+              <circle cx="55" cy="68" r="7" fill="#c8903a" stroke="#fff" stroke-width="1"/>
+              <text x="55" y="47" text-anchor="middle" fill="#c8903a" font-size="8">Heat1</text>
+              <text x="55" y="57" text-anchor="middle" fill="#c8903a" font-size="7">+</text>
+              <text x="55" y="72" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">1</text>
+
+              <!-- pin 2: n.c. -->
+              <circle cx="85" cy="68" r="7" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/>
+              <text x="85" y="47" text-anchor="middle" fill="#5a5f72" font-size="8">n.c.</text>
+              <text x="85" y="72" text-anchor="middle" fill="#8b93a8" font-size="7">2</text>
+
+              <!-- pin 3: DL+ -->
+              <circle cx="115" cy="68" r="7" fill="#2244aa" stroke="#4a9eca" stroke-width="1.5"/>
+              <text x="115" y="47" text-anchor="middle" fill="#4a9eca" font-size="8">DL+</text>
+              <text x="115" y="72" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">3</text>
+
+              <!-- pin 4: DR+ -->
+              <circle cx="145" cy="68" r="7" fill="#882222" stroke="#e05050" stroke-width="1.5"/>
+              <text x="145" y="47" text-anchor="middle" fill="#e05050" font-size="8">DR+</text>
+              <text x="145" y="72" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">4</text>
+
+              <!-- pin 5: n.c. -->
+              <circle cx="175" cy="68" r="7" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/>
+              <text x="175" y="47" text-anchor="middle" fill="#5a5f72" font-size="8">n.c.</text>
+              <text x="175" y="72" text-anchor="middle" fill="#8b93a8" font-size="7">5</text>
+
+              <!-- pin 6: FBR- -->
+              <circle cx="205" cy="68" r="7" fill="#224422" stroke="#4db87a" stroke-width="1.5"/>
+              <text x="205" y="47" text-anchor="middle" fill="#4db87a" font-size="8">FBR−</text>
+              <text x="205" y="72" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">6</text>
+
+              <!-- pin 7: FBR Shield -->
+              <circle cx="235" cy="68" r="7" fill="#2a2f3d" stroke="#4db87a" stroke-width="1" stroke-dasharray="2,1"/>
+              <text x="235" y="47" text-anchor="middle" fill="#4db87a" font-size="8">FBR⏚</text>
+              <text x="235" y="72" text-anchor="middle" fill="#8b93a8" font-size="7">7</text>
+
+              <!-- pin 8: FBL- -->
+              <circle cx="265" cy="68" r="7" fill="#224422" stroke="#4db87a" stroke-width="1.5"/>
+              <text x="265" y="47" text-anchor="middle" fill="#4db87a" font-size="8">FBL−</text>
+              <text x="265" y="72" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">8</text>
+
+              <!-- Bottom row: 7 pins 9-15 -->
+              <!-- pin 9: Heat2 -->
+              <circle cx="68" cy="112" r="7" fill="#c8903a" stroke="#fff" stroke-width="1"/>
+              <text x="68" y="135" text-anchor="middle" fill="#c8903a" font-size="8">Heat2</text>
+              <text x="68" y="145" text-anchor="middle" fill="#c8903a" font-size="7">+</text>
+              <text x="68" y="116" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">9</text>
+
+              <!-- pin 10: n.c. -->
+              <circle cx="100" cy="112" r="7" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/>
+              <text x="100" y="135" text-anchor="middle" fill="#5a5f72" font-size="8">n.c.</text>
+              <text x="100" y="116" text-anchor="middle" fill="#8b93a8" font-size="7">10</text>
+
+              <!-- pin 11: DL- -->
+              <circle cx="132" cy="112" r="7" fill="#2244aa" stroke="#4a9eca" stroke-width="1.5"/>
+              <text x="132" y="135" text-anchor="middle" fill="#4a9eca" font-size="8">DL−</text>
+              <text x="132" y="116" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">11</text>
+
+              <!-- pin 12: DR- -->
+              <circle cx="164" cy="112" r="7" fill="#882222" stroke="#e05050" stroke-width="1.5"/>
+              <text x="164" y="135" text-anchor="middle" fill="#e05050" font-size="8">DR−</text>
+              <text x="164" y="116" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">12</text>
+
+              <!-- pin 13: FBL Shield -->
+              <circle cx="196" cy="112" r="7" fill="#2a2f3d" stroke="#4db87a" stroke-width="1" stroke-dasharray="2,1"/>
+              <text x="196" y="135" text-anchor="middle" fill="#4db87a" font-size="8">FBL⏚</text>
+              <text x="196" y="116" text-anchor="middle" fill="#8b93a8" font-size="7">13</text>
+
+              <!-- pin 14: FBR+ -->
+              <circle cx="228" cy="112" r="7" fill="#224422" stroke="#4db87a" stroke-width="1.5"/>
+              <text x="228" y="135" text-anchor="middle" fill="#4db87a" font-size="8">FBR+</text>
+              <text x="228" y="116" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">14</text>
+
+              <!-- pin 15: FBL+ -->
+              <circle cx="260" cy="112" r="7" fill="#224422" stroke="#4db87a" stroke-width="1.5"/>
+              <text x="260" y="135" text-anchor="middle" fill="#4db87a" font-size="8">FBL+</text>
+              <text x="260" y="116" text-anchor="middle" fill="#fff" font-size="7" font-weight="600">15</text>
+            </svg>
+          </div>
+          <div class="connector-block">
+            <div class="connector-label" data-i18n="sc99_leg_lbl">Legende &amp; Kabelfarben SC99</div>
+            <table class="key-table" style="margin-top:0">
+              <thead><tr><th>Pin</th><th>Signal</th><th data-i18n="col_farbe">Farbe</th></tr></thead>
+              <tbody>
+                <tr><td><kbd>1</kbd></td><td style="color:var(--accent)">Heat 1 (+)</td><td>—</td></tr>
+                <tr><td><kbd>3</kbd></td><td style="color:var(--accent2)">Drive Left +</td><td style="color:#4a9eca">blau</td></tr>
+                <tr><td><kbd>4</kbd></td><td style="color:var(--red)">Drive Right +</td><td style="color:#e05050">rot</td></tr>
+                <tr><td><kbd>6</kbd></td><td style="color:var(--green)">FB Right −</td><td style="color:#8b93a8" data-i18n="c_schwarz">schwarz</td></tr>
+                <tr><td><kbd>7</kbd></td><td style="color:var(--green)">FB Right Shield</td><td>—</td></tr>
+                <tr><td><kbd>8</kbd></td><td style="color:var(--green)">FB Left −</td><td style="color:#8b93a8" data-i18n="c_schwarz">schwarz</td></tr>
+                <tr><td><kbd>9</kbd></td><td style="color:var(--accent)">Heat 2 (+)</td><td>—</td></tr>
+                <tr><td><kbd>11</kbd></td><td style="color:var(--accent2)">Drive Left −</td><td style="color:#8b93a8" data-i18n="c_schwarz">schwarz</td></tr>
+                <tr><td><kbd>12</kbd></td><td style="color:var(--red)">Drive Right −</td><td style="color:#8b93a8" data-i18n="c_schwarz">schwarz</td></tr>
+                <tr><td><kbd>13</kbd></td><td style="color:var(--green)">FB Left Shield</td><td>—</td></tr>
+                <tr><td><kbd>14</kbd></td><td style="color:var(--green)">FB Right +</td><td style="color:#4db87a">grün</td></tr>
+                <tr><td><kbd>15</kbd></td><td style="color:var(--green)">FB Left +</td><td style="color:#d4b84a">gelb</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- DB25 -->
+      <section class="section" id="db25">
+        <div class="section-eyebrow" data-i18n="db25_ey">Stecker</div>
+        <h2 data-i18n="db25_h">VC200 → Overhead — DB25 (Female am VC200)</h2>
+        <div class="note"><span class="icon">ℹ</span><span data-i18n="db25_note">DB25 Female, Rückseite VC200. Verbindet VC200 mit Overhead-Mechanik (Motor + Schneidkopf-Signale).</span></div>
+        <div class="connector-wrap">
+          <div class="connector-block" style="flex:2 1 400px; min-width:0">
+            <!-- DB25 Female frontal -->
+            <div class="connector-label" data-i18n="db25_diag_lbl">DB25 — Vorderansicht</div>
+            <svg viewBox="0 0 400 200" width="100%" style="max-width:420px; display:block;">
+              <rect x="10" y="30" width="380" height="140" rx="12" fill="#1a1c22" stroke="#c8903a" stroke-width="2"/>
+              <circle cx="28" cy="100" r="10" fill="#1f2330" stroke="#2a2f3d" stroke-width="1.5"/>
+              <circle cx="372" cy="100" r="10" fill="#1f2330" stroke="#2a2f3d" stroke-width="1.5"/>
+              <!-- DB25: top row 1-13 (13 pins), bottom row 14-25 (12 pins) -->
+              <!-- top row: 13 pins, x 44 to 356, spacing ~26 -->
+              <script>/* static SVG - pins drawn below */</script>
+
+              <!-- top row pins 1-13, y=72 -->
+              <!-- Pin 1: Motor- -->
+              <circle cx="44" cy="72" r="6" fill="#882222" stroke="#e05050" stroke-width="1.5"/>
+              <text x="44" y="52" text-anchor="middle" fill="#e05050" font-size="7">Mot−</text>
+              <text x="44" y="76" text-anchor="middle" fill="#fff" font-size="6">1</text>
+              <!-- 2,3,4,5 n.c. -->
+              <circle cx="70" cy="72" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="70" y="76" text-anchor="middle" fill="#8b93a8" font-size="6">2</text>
+              <circle cx="96" cy="72" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="96" y="76" text-anchor="middle" fill="#8b93a8" font-size="6">3</text>
+              <circle cx="122" cy="72" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="122" y="76" text-anchor="middle" fill="#8b93a8" font-size="6">4</text>
+              <circle cx="148" cy="72" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="148" y="76" text-anchor="middle" fill="#8b93a8" font-size="6">5</text>
+              <!-- Pin 6: Heat1 -->
+              <circle cx="174" cy="72" r="6" fill="#c8903a" stroke="#fff" stroke-width="1"/>
+              <text x="174" y="52" text-anchor="middle" fill="#c8903a" font-size="7">Ht1</text>
+              <text x="174" y="76" text-anchor="middle" fill="#fff" font-size="6">6</text>
+              <!-- 7 n.c. -->
+              <circle cx="200" cy="72" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="200" y="76" text-anchor="middle" fill="#8b93a8" font-size="6">7</text>
+              <!-- Pin 8: DL+ -->
+              <circle cx="226" cy="72" r="6" fill="#2244aa" stroke="#4a9eca" stroke-width="1.5"/>
+              <text x="226" y="52" text-anchor="middle" fill="#4a9eca" font-size="7">DL+</text>
+              <text x="226" y="76" text-anchor="middle" fill="#fff" font-size="6">8</text>
+              <!-- Pin 9: DR+ -->
+              <circle cx="252" cy="72" r="6" fill="#882222" stroke="#e05050" stroke-width="1.5"/>
+              <text x="252" y="52" text-anchor="middle" fill="#e05050" font-size="7">DR+</text>
+              <text x="252" y="76" text-anchor="middle" fill="#fff" font-size="6">9</text>
+              <!-- 10 n.c. -->
+              <circle cx="278" cy="72" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="278" y="76" text-anchor="middle" fill="#8b93a8" font-size="6">10</text>
+              <!-- Pin 11: FBR- -->
+              <circle cx="304" cy="72" r="6" fill="#224422" stroke="#4db87a" stroke-width="1.5"/>
+              <text x="304" y="52" text-anchor="middle" fill="#4db87a" font-size="7">FBR−</text>
+              <text x="304" y="76" text-anchor="middle" fill="#fff" font-size="6">11</text>
+              <!-- Pin 12: Shield FBR -->
+              <circle cx="330" cy="72" r="6" fill="#2a2f3d" stroke="#4db87a" stroke-width="1" stroke-dasharray="2,1"/>
+              <text x="330" y="52" text-anchor="middle" fill="#4db87a" font-size="7">FBR⏚</text>
+              <text x="330" y="76" text-anchor="middle" fill="#8b93a8" font-size="6">12</text>
+              <!-- Pin 13: FBL- -->
+              <circle cx="356" cy="72" r="6" fill="#224422" stroke="#4db87a" stroke-width="1.5"/>
+              <text x="356" y="52" text-anchor="middle" fill="#4db87a" font-size="7">FBL−</text>
+              <text x="356" y="76" text-anchor="middle" fill="#fff" font-size="6">13</text>
+
+              <!-- bottom row pins 14-25, y=128 -->
+              <!-- Pin 14: Mot+ -->
+              <circle cx="57" cy="128" r="6" fill="#882222" stroke="#e05050" stroke-width="1.5"/>
+              <text x="57" y="150" text-anchor="middle" fill="#e05050" font-size="7">Mot+</text>
+              <text x="57" y="132" text-anchor="middle" fill="#fff" font-size="6">14</text>
+              <!-- 15-18 n.c. -->
+              <circle cx="83" cy="128" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="83" y="132" text-anchor="middle" fill="#8b93a8" font-size="6">15</text>
+              <circle cx="109" cy="128" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="109" y="132" text-anchor="middle" fill="#8b93a8" font-size="6">16</text>
+              <circle cx="135" cy="128" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="135" y="132" text-anchor="middle" fill="#8b93a8" font-size="6">17</text>
+              <circle cx="161" cy="128" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="161" y="132" text-anchor="middle" fill="#8b93a8" font-size="6">18</text>
+              <!-- Pin 19: Heat2 -->
+              <circle cx="187" cy="128" r="6" fill="#c8903a" stroke="#fff" stroke-width="1"/>
+              <text x="187" y="150" text-anchor="middle" fill="#c8903a" font-size="7">Ht2</text>
+              <text x="187" y="132" text-anchor="middle" fill="#fff" font-size="6">19</text>
+              <!-- 20 n.c. -->
+              <circle cx="213" cy="128" r="6" fill="#2a2f3d" stroke="#5a5f72" stroke-width="1"/><text x="213" y="132" text-anchor="middle" fill="#8b93a8" font-size="6">20</text>
+              <!-- Pin 21: DL- -->
+              <circle cx="239" cy="128" r="6" fill="#2244aa" stroke="#4a9eca" stroke-width="1.5"/>
+              <text x="239" y="150" text-anchor="middle" fill="#4a9eca" font-size="7">DL−</text>
+              <text x="239" y="132" text-anchor="middle" fill="#fff" font-size="6">21</text>
+              <!-- Pin 22: DR- -->
+              <circle cx="265" cy="128" r="6" fill="#882222" stroke="#e05050" stroke-width="1.5"/>
+              <text x="265" y="150" text-anchor="middle" fill="#e05050" font-size="7">DR−</text>
+              <text x="265" y="132" text-anchor="middle" fill="#fff" font-size="6">22</text>
+              <!-- Pin 23: Shield FB -->
+              <circle cx="291" cy="128" r="6" fill="#2a2f3d" stroke="#4db87a" stroke-width="1" stroke-dasharray="2,1"/>
+              <text x="291" y="150" text-anchor="middle" fill="#4db87a" font-size="7">FB⏚</text>
+              <text x="291" y="132" text-anchor="middle" fill="#8b93a8" font-size="6">23</text>
+              <!-- Pin 24: FBR+ -->
+              <circle cx="317" cy="128" r="6" fill="#224422" stroke="#4db87a" stroke-width="1.5"/>
+              <text x="317" y="150" text-anchor="middle" fill="#4db87a" font-size="7">FBR+</text>
+              <text x="317" y="132" text-anchor="middle" fill="#fff" font-size="6">24</text>
+              <!-- Pin 25: FBL+ -->
+              <circle cx="343" cy="128" r="6" fill="#224422" stroke="#4db87a" stroke-width="1.5"/>
+              <text x="343" y="150" text-anchor="middle" fill="#4db87a" font-size="7">FBL+</text>
+              <text x="343" y="132" text-anchor="middle" fill="#fff" font-size="6">25</text>
+            </svg>
+          </div>
+        </div>
+        <div class="note"><span class="icon">ℹ</span><span data-i18n="db25_pin14">Pin 14 (Mot+): Dummy-Last 470 µF ∥ 470 Ω — 22 Ω. Simuliert die Impedanz des Vorschubmotors — damit kann das VC200-Rack ohne angeschlossene Overhead-Mechanik / Originalmotor betrieben werden (z. B. reiner Laboreinsatz oder Standalone-Encoder).</span></div>
+      </section>
+
+      <!-- PCB CONNECTORS -->
+      <section class="section" id="pcb">
+        <div class="section-eyebrow" data-i18n="pcb_ey">Stecker</div>
+        <h2 data-i18n="pcb_h">PCB-Stecker auf der VC200-Platine</h2>
+        <p data-i18n="pcb_intro">Drei interne Header-Stecker auf der VC200-Platine (von aussen zugänglich für Erweiterungen oder Diagnose).</p>
+        <div class="pcb-grid">
+          <!-- JP100 -->
+          <div class="pcb-block">
+            <div class="pcb-header">JP100 — HEADER 5×2 (Motorversorgung &amp; Mute)</div>
+            <div class="pcb-pin-pair">
+              <div style="display:flex; flex-direction:column;">
+                <div class="pcb-pin-row"><div class="pcb-pnum">2</div><div class="pcb-pname pwr">VMot</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">4</div><div class="pcb-pname gnd">GNDM</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">6</div><div class="pcb-pname gnd">GND</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">8</div><div class="pcb-pname gnd">—</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">10</div><div class="pcb-pname mute">MUTE E</div></div>
+              </div>
+              <div style="display:flex; flex-direction:column;">
+                <div class="pcb-pin-row"><div class="pcb-pnum">1</div><div class="pcb-pname gnd">GNDM</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">3</div><div class="pcb-pname pwr">−15V</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">5</div><div class="pcb-pname pwr">+15V</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">7</div><div class="pcb-pname gnd">—</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">9</div><div class="pcb-pname mute">MUTE C</div></div>
+              </div>
+            </div>
+          </div>
+          <!-- JP101 -->
+          <div class="pcb-block">
+            <div class="pcb-header">JP101 — HEADER 7×2 (Signale &amp; Steuerung)</div>
+            <div class="pcb-pin-pair">
+              <div style="display:flex; flex-direction:column;">
+                <div class="pcb-pin-row"><div class="pcb-pnum">2</div><div class="pcb-pname sig">C_RIAA</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">4</div><div class="pcb-pname sig">VU_L</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">6</div><div class="pcb-pname sig">VU_R</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">8</div><div class="pcb-pname sig">wPL</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">10</div><div class="pcb-pname sig">toPL</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">12</div><div class="pcb-pname sig">wPR</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">14</div><div class="pcb-pname sig">toPR</div></div>
+              </div>
+              <div style="display:flex; flex-direction:column;">
+                <div class="pcb-pin-row"><div class="pcb-pnum">1</div><div class="pcb-pname ctrl">Ctrl_IN</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">3</div><div class="pcb-pname ctrl">Ctrl_PU</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">5</div><div class="pcb-pname gnd">GND</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">7</div><div class="pcb-pname gnd">GND</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">9</div><div class="pcb-pname gnd">GND</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">11</div><div class="pcb-pname gnd">GND</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">13</div><div class="pcb-pname gnd">GND</div></div>
+              </div>
+            </div>
+          </div>
+          <!-- J112 -->
+          <div class="pcb-block">
+            <div class="pcb-header">J112 — HEADER 5×2 (Bal. I/O &amp; Mon)</div>
+            <div class="pcb-pin-pair">
+              <div style="display:flex; flex-direction:column;">
+                <div class="pcb-pin-row"><div class="pcb-pnum">1</div><div class="pcb-pname gnd">GND</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">3</div><div class="pcb-pname gnd">GND</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">5</div><div class="pcb-pname gnd">GND</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">7</div><div class="pcb-pname gnd">GND</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">9</div><div class="pcb-pname pwr">+15V</div></div>
+              </div>
+              <div style="display:flex; flex-direction:column;">
+                <div class="pcb-pin-row"><div class="pcb-pnum">2</div><div class="pcb-pname sig">toPR</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">4</div><div class="pcb-pname sig">toPL</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">6</div><div class="pcb-pname sig">Mon_Right</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">8</div><div class="pcb-pname sig">Mon_Left</div></div>
+                <div class="pcb-pin-row"><div class="pcb-pnum">10</div><div class="pcb-pname pwr">−15V</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title" data-i18n="jp101sig_t">Signalbedeutung JP101/J112</div>
+          <div class="card-body" data-i18n="jp101sig">
+            <b>C_RIAA</b> = RIAA-Steuerung · <b>VU_L / VU_R</b> = Pegelanzeige L/R · <b>wPL / wPR</b> = Peak-Auslenkung L/R (Analogsignal, 0–5V @ max) · <b>toPL / toPR</b> = Peak-Auslenkung L/R an Steuerrechner (Pegelverfolger-Ausgang) · <b>Mon_Left / Mon_Right</b> = Monitor-Ausgang L/R · <b>Ctrl_IN / Ctrl_PU</b> = Steuersignale Monitor-Auswahl
+          </div>
+        </div>
+        <div class="note" style="border-color:color-mix(in srgb,var(--accent2) 40%,transparent);background:color-mix(in srgb,var(--accent2) 8%,var(--bg2))">
+          <span class="icon">🔌</span>
+          <span data-i18n="vc200pio">
+            <b>VC200PIO Board</b> (ab 08/2026, FloKaSon): Symmetrisches Balanced-I/O &amp; Monitor-Erweiterungsboard für die VC200. Schließt direkt an <b>J112</b> an — kein Eingriff ins Hauptboard nötig. Bietet XLR-In/Out (sym.), Monitor-XLR, und ±15V-Versorgung vom J112.
+          </span>
+        </div>
+      </section>
+
+      <!-- TROUBLESHOOTING -->
+      <section class="section" id="troubleshooting">
+        <div class="section-eyebrow" data-i18n="tr_ey">Wartung</div>
+        <h2 data-i18n="tr_h">Troubleshooting</h2>
+        <div class="state-grid">
+          <div class="card"><div class="card-title" data-i18n="tr1t">Stylus-Verschleiss</div><div class="card-body" data-i18n="tr1b">Symptome: zunehmende Oberflächengeräusche, Probleme beim Chip-Abheben, starke Verzerrung. Schlechter Schnitt = grauer Rillengrund statt Spiegelglanz mit Regenbogenmuster.</div></div>
+          <div class="card"><div class="card-title" data-i18n="tr2t">Kanal-Ausfall</div><div class="card-body" data-i18n="tr2b">Zuerst Schutzsicherung prüfen: 0.5 A Slow-Blow (20 mm). Max. 0.63 A. Nie grösser. Fuses sind im Overhead-Koffer. Besteller: www.farnell.com</div></div>
+          <div class="card"><div class="card-title" data-i18n="tr3t">Dauerton (5–10 kHz)</div><div class="card-body" data-i18n="tr3b">Lose Feedback-Spule. VC200 ausschalten, Schneidkopf abmontieren, zur Reparatur einsenden.</div></div>
+          <div class="card"><div class="card-title" data-i18n="tr4t">Starke Verzerrung</div><div class="card-body" data-i18n="tr4b">1) Stylus-Ausrichtung prüfen (Schneidfläche muss tangential zum Lacquer sein). 2) Stylus abgenutzt oder beschädigt → tauschen. 3) Schneidkopf defekt → Reparatur.</div></div>
+          <div class="card"><div class="card-title" data-i18n="tr5t">Linkes Signal bei rechts = 0</div><div class="card-body" data-i18n="tr5b">Normal! Elliptikfilter macht Signal unter 700 Hz mono. Ist nötig, da tiefe Frequenzen nicht phasengedreht geschnitten werden können.</div></div>
+          <div class="card"><div class="card-title" data-i18n="tr6t">OVER-LEDs leuchten</div><div class="card-body" data-i18n="tr6b">Wenn > 2 Sekunden: Elektronik muted den Leistungsverstärker automatisch (Schutzschaltung). Pegelreduktion notwendig.</div></div>
+        </div>
+      </section>
+
+      <!-- TIPS -->
+      <section class="section" id="tips">
+        <div class="section-eyebrow" data-i18n="wartung_ey">Wartung</div>
+        <h2 data-i18n="tips_h">Tips &amp; Betrieb</h2>
+        <h3 data-i18n="tips_ops_h">Betriebstips</h3>
+        <div class="state-grid">
+          <div class="card">
+            <div class="card-title" data-i18n="tip1_t">Weniger Rauschen</div>
+            <div class="card-body" data-i18n="tip1">100-Watt-Lampe ca. 60 cm über dem Overhead. Wärme erwärmt den Lacquer → ca. 5–6 dB weniger Oberflächenrauschen.</div>
+          </div>
+          <div class="card">
+            <div class="card-title" data-i18n="tip2_t">Chip-Entsorgung</div>
+            <div class="card-body" data-i18n="tip2">Chip ist <b>hochentflammbar</b>. Niemals rauchen während des Schnitts. Chip in Glas mit Wasser aufbewahren.</div>
+          </div>
+          <div class="card">
+            <div class="card-title" data-i18n="tip3_t">Technics Upgrade</div>
+            <div class="card-body" data-i18n="tip3">Für bessere Drehmomentstabilität: 150 kΩ Widerstand parallel zu R209 (330 kΩ) = 100 kΩ gesamt. Nur für SL1200/1210 MkII (original), nicht MkIII.</div>
+          </div>
+        </div>
+        <h3 data-i18n="stylus_h">Stylus</h3>
+        <p data-i18n="stylus_p">KMH-74 kompatibel (wie Neumann SX74/SX68). Mindestens 3 mil Spitzenradius. Heizstrom: 0.5 A bei 4–6 V. Nie heizen wenn Chip nicht absaugbar.</p>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<script>
+// ── i18n ──────────────────────────────────────────────────────────
+const T = {
+  de: {
+    // Nav
+    nav_sys: 'System', nav_overview: 'Übersicht', nav_block: 'Blockdiagramm',
+    nav_op: 'Betrieb', nav_states: 'Betriebsmodi', nav_keys: 'Tastenfunktionen',
+    nav_params: 'Parameter', nav_test: 'Testmodi (ADJ1–10)',
+    nav_conn: 'Stecker', nav_maint: 'Wartung', nav_tips: 'Tips & Betrieb',
+    tm_ey: 'Firmware', tm_h: 'Testmodi ADJ1–ADJ10',
+    tm_note: '<b>Aktivierung:</b> <kbd>START</kbd> + <kbd>MODE</kbd> gleichzeitig beim Einschalten. Moduswahl: <kbd>MODE</kbd> drücken, dann <kbd>MARK</kbd> (+) / <kbd>FAST</kbd> (−). Rückkehr zu MAIN: <kbd>START</kbd> länger als 1 s → WDT-Reset.',
+    tm1t: 'Endschalter, Mute & RIAA', tm1b: 'Zeigt PPM-Pegel laufend. Tasten schalten direkt: <b>REC</b> = Mute aus, <b>STOP</b> = Mute ein, <b>FAST</b> = RIAA aus, <b>MARK</b> = RIAA ein. Monitor-Kanal wählbar.',
+    tm2t: 'Peak Gain Links (KpL)', tm2b: 'ADC Peak Left → linke LED-Seite (DOT-Mode). <b>MARK</b> (+1) / <b>FAST</b> (−1) ändert KpL. <b>REC</b> speichert ins EEPROM mit Readback-Verify.',
+    tm3t: 'Peak Gain Rechts (KpR)', tm3b: 'Wie ADJ2, ADC Peak Right, rechte LED-Seite. KpR einstellen und speichern.',
+    tm4t: 'Monitor Gain Links (KvuL)', tm4b: 'ADC Monitor Left → PPM-Balken links. KvuL einstellen. <b>REC</b> speichert.',
+    tm5t: 'Monitor Gain Rechts (KvuR)', tm5b: 'Wie ADJ4, ADC Monitor Right. KvuR einstellen und speichern.',
+    tm6t: 'Back-EMF Gain (Kemf)', tm6b: 'Motor fährt 2 Umdrehungen bei 200 µm Pitch. Auto-Kalibrierung: Kemf wird aus Zeitabweichung berechnet. Manuell über <b>MARK/FAST</b> justierbar. <b>REC</b> speichert Kemf.',
+    tm7t: 'Run-Offset (p_run)', tm7b: 'PWM wird langsam erhöht bis Motor anläuft (Back-EMF-Schwelle). Mittelt Startschwelle → speichert als <b>p_run</b>.',
+    tm8t: 'Stop-Offset (p_stop)', tm8b: 'PWM wird gesenkt bis Motor stoppt. Mittelt Stoppschwelle → speichert als <b>p_stop</b>.',
+    tm9t: 'Tacho / Geschwindigkeit', tm9b: 'Motor läuft mit direktem PWM (MARK +6.25% / FAST −6.25%). Zeigt Tacho-Messwert (p_y) laufend.',
+    tm10t: 'EEPROM Dump', tm10b: '<b>MARK/FAST</b> blättert durch alle EEPROM-Variablen (Adresse + 16-bit Inhalt). <b>REC</b> zeigt Aufnahme-Gesamtzeit, <b>STOP</b> zeigt Idle-Zeit.',
+    // Overview
+    ov_ey: 'System', ov_h: 'Vinylium Kingston DubplateCutter',
+    ov_hero_h: 'Komplettes Stereo-Schnittsystem',
+    ov_hero_p: 'Firmware V0.90 · PIC16F876 · StuKa Engineering / Vinylium GmbH · 2000–2005<br>Passend für Technics SL1200/1210 MkII/MkIII Plattenspieler',
+    ov_c1t: '① Plattenspieler', ov_c1b: 'Technics SP1200/1210 MkII. Gummimatte original (5.9 mm, sftg172-01). Betrieb bei 33 oder 45 rpm.',
+    ov_c2t: '② Overhead-Mechanik', ov_c2b: 'Trägt den Schneidkopf von aussen nach innen. Präzisions-Gewindespindel, computergesteuert. Zwei polierte Inox-Führungsstangen. Verbindung zum VC200 via <b>DB25</b>.',
+    ov_c3t: '③ Schneidkopf SC99', ov_c3b: 'Feedback-geregelter Kopf (ähnlich Neumann SX-74). 2 × Antriebsspule + Feedback-Spule. Saphir-Stylus (KMH-74 kompatibel). Verbindung via <b>DB15</b>.',
+    ov_c4t: '④ VC200 Elektronik', ov_c4b: 'RIAA-Encoder, Elliptikfilter, Phono-Preamp, Leistungsverstärker, PPM-Anzeige, Motorsteuerung. Eingang 0.775 V = 0 dB. Pickup-Eingang 5 mV = 0 dB @ 5 cm/s.',
+    ov_warn: 'Stylus-Lebensdauer ca. 15–20 Stunden. Chip ist hochentflammbar — niemals während des Schnitts rauchen. Chip in Glas mit Wasser aufbewahren.',
+    // Block diagram
+    bd_ey: 'System', bd_h: 'Blockdiagramm VC200',
+    bd_mon_t: 'Monitor-Quellen (Frontseite wählbar)',
+    bd_mon_b: '<b>IN</b> = Line-Signal (Eingang) · <b>FB</b> = Feedback-Signal des Schneidkopfs (was tatsächlich geschnitten wird) · <b>PU</b> = Pickup (sofortige Wiedergabe über Tonabnehmer)',
+    // States
+    st_ey: 'Betrieb', st_h: 'Betriebsmodi (Zustandsmaschine)',
+    st_stop: 'Grundzustand nach Einschalten oder nach Schnitt. PWM = 0, Motor steht. <b>MODE</b>-Taste wählt Monitor-Quelle oder startet Parametermodus.',
+    st_wait: 'Bereit-Position. Feedscrew läuft bei festem Vorlauf-Pitch. Warten auf <b>REC</b>-Taste zum Starten.',
+    st_go: 'Lead-In Rille. Fester Pitch (~800 µm), ca. 1 Tellerumdrehung. MARK-LED blinkt. Nach Ende → automatisch RUN.',
+    st_run: 'Aufnahme läuft. Pitch wird dynamisch aus Peak-Auslenkung L+R berechnet. <b>MARK</b> schreibt Titel-Trenner, <b>FAST</b> startet Lead-Out, <b>STOP</b> beendet.',
+    st_mark: 'Titel-Trenner. Erhöhter Pitch (~800 µm) für einstellbare Zeit (0.3–1.5 s), dann zurück zu RUN.',
+    st_fast: 'Auslauf-Rille. Pitch springt auf ~2.5 mm/Umdrehung bis Endschalter. Motor stoppt automatisch.',
+    st_lock: 'Gesperrte Rille (Endlosrille). Pitch = 0, Kopf bleibt auf gleicher Rille. Timing über Tellerumdrehungs-Timer.',
+    st_fwd: 'Manueller Vorschub. <b>FAST</b>-Taste hält: langsam dann schneller. Für manuelle Positionierung.',
+    st_mon: 'Monitor-Kanal wechseln während Betrieb: IN → FB → PU. Kein Einfluss auf den Schnitt.',
+    st_adj: 'Parameter einstellen (Land, Width, RPM, MarkTime). Zugang via <b>MODE</b> lang drücken. Speichern via <b>START</b>.',
+    // Keys
+    key_ey: 'Betrieb', key_h: 'Tastenfunktionen',
+    key_stop_h: 'STOP-Modus', key_run_h: 'RUN-Modus (Aufnahme)',
+    key_th1: 'Taste', key_th2: 'Funktion', key_short: 'kurz',
+    key_stop_mode_s: '<b>Monitor-Quelle wählen:</b> IN → FB → PU',
+    key_stop_mode_l: '<b>Parameter-Modus</b> öffnen. Dann: <kbd>MODE</kbd> = nächster Parameter, <kbd>MARK</kbd> = +, <kbd>FAST</kbd> = −, <kbd>START</kbd> = Speichern, <kbd>STOP</kbd> = Abbrechen',
+    key_stop_start: '<b>Aufnahme starten</b> (Lead-In, dann RUN). Taste halten bis Feedscrew läuft, dann loslassen.',
+    key_stop_fast: '<b>Manueller Vorschub</b> (zuerst langsam, dann schneller)',
+    key_stop_mark: '<b>MARK-Rille</b> schreiben (Titelabstand ~1 mm)',
+    key_run_mode_s: 'Monitor-Quelle wechseln: LINE → FEEDBACK → PICKUP',
+    key_run_mode_l: 'Land und Mark-Time während Aufnahme anpassen',
+    key_run_start: 'Keine Funktion',
+    key_run_stop: '<b>Aufnahme beenden</b> → Lockgroove schreiben → Feedscrew stopp. <em>Dann sofort rechten Griff hoch!</em>',
+    key_run_fast: '<b>Lead-Out</b> einleiten (bis Endschalter)',
+    key_run_mark: '<b>Titel-Trenner</b> schreiben (Pitch erhöht für Mark-Time)',
+    // Params
+    par_ey: 'Betrieb', par_h: 'Einstellbare Parameter',
+    par_th1: 'Parameter', par_th2: 'Bereich', par_th3: 'Default', par_th4: 'Beschreibung',
+    par_main: 'Tellergeschwindigkeit und Peak-Hold ein/aus',
+    par_land: 'Mindest-Rillenabstand (statische Grundkomponente)',
+    par_width: 'Rillenbreite / Schneidtiefe (geometrischer Abstand)',
+    par_mpitch: 'Pitch bei Lead-In und MARK-Trenner',
+    par_mtime: 'Dauer des erhöhten Pitch beim Titel-Trenner',
+    par_note: 'Alle Parameter werden im EEPROM gespeichert (bleiben nach Ausschalten erhalten). Speichern mit <kbd>START</kbd> im Parametermodus.',
+    // SC99
+    sc99_ey: 'Stecker', sc99_h: 'SC99 Schneidkopf — DB15 (Male, am Overhead)',
+    sc99_note: 'Der DB15-Stecker ist am Overhead-Mechanik oben montiert. Blick von vorne auf den <b>Stecker-Lötseite</b> (wie beim Einlöten). Stift 1 oben links in der oberen Reihe (8 Stifte), Stift 9 oben links in der unteren Reihe (7 Stifte).',
+    sc99_diag_lbl: 'DB15 — Vorderansicht (Einbaustecker, Lötseite)',
+    sc99_leg_lbl: 'Legende &amp; Kabelfarben SC99',
+    col_farbe: 'Farbe', c_schwarz: 'schwarz',
+    // DB25
+    db25_ey: 'Stecker', db25_h: 'VC200 → Overhead — DB25 (Female am VC200)',
+    db25_note: 'DB25 Female, Rückseite VC200. Verbindet VC200 mit Overhead-Mechanik (Motor + Schneidkopf-Signale).',
+    db25_diag_lbl: 'DB25 — Vorderansicht',
+    db25_pin14: 'Pin 14 (Mot+): Dummy-Last 470 µF ∥ 470 Ω — 22 Ω. Simuliert die Impedanz des Vorschubmotors — damit kann das VC200-Rack ohne angeschlossene Overhead-Mechanik / Originalmotor betrieben werden (z. B. reiner Laboreinsatz oder Standalone-Encoder).',
+    // PCB
+    pcb_ey: 'Stecker', pcb_h: 'PCB-Stecker auf der VC200-Platine',
+    pcb_intro: 'Drei interne Header-Stecker auf der VC200-Platine (von aussen zugänglich für Erweiterungen oder Diagnose).',
+    jp101sig_t: 'Signalbedeutung JP101/J112',
+    jp101sig: '<b>C_RIAA</b> = RIAA-Steuerung · <b>VU_L / VU_R</b> = Pegelanzeige L/R · <b>wPL / wPR</b> = Peak-Auslenkung L/R (Analogsignal, 0–5V @ max) · <b>toPL / toPR</b> = Peak-Auslenkung L/R an Steuerrechner · <b>Mon_Left / Mon_Right</b> = Monitor-Ausgang L/R · <b>Ctrl_IN / Ctrl_PU</b> = Steuersignale Monitor-Auswahl',
+    vc200pio: '<b>VC200PIO Board</b> (ab 08/2026, FloKaSon): Symmetrisches Balanced-I/O &amp; Monitor-Erweiterungsboard für die VC200. Schließt direkt an <b>J112</b> an — kein Eingriff ins Hauptboard nötig. Bietet XLR-In/Out (sym.), Monitor-XLR, und ±15V-Versorgung vom J112.',
+    // Troubleshooting
+    tr_ey: 'Wartung', tr_h: 'Troubleshooting',
+    tr1t: 'Stylus-Verschleiss', tr1b: 'Symptome: zunehmende Oberflächengeräusche, Probleme beim Chip-Abheben, starke Verzerrung. Schlechter Schnitt = grauer Rillengrund statt Spiegelglanz mit Regenbogenmuster.',
+    tr2t: 'Kanal-Ausfall', tr2b: 'Zuerst Schutzsicherung prüfen: 0.5 A Slow-Blow (20 mm). Max. 0.63 A. Nie grösser. Fuses sind im Overhead-Koffer. Besteller: www.farnell.com',
+    tr3t: 'Dauerton (5–10 kHz)', tr3b: 'Lose Feedback-Spule. VC200 ausschalten, Schneidkopf abmontieren, zur Reparatur einsenden.',
+    tr4t: 'Starke Verzerrung', tr4b: '1) Stylus-Ausrichtung prüfen (Schneidfläche muss tangential zum Lacquer sein). 2) Stylus abgenutzt oder beschädigt → tauschen. 3) Schneidkopf defekt → Reparatur.',
+    tr5t: 'Linkes Signal bei rechts = 0', tr5b: 'Normal! Elliptikfilter macht Signal unter 700 Hz mono. Ist nötig, da tiefe Frequenzen nicht phasengedreht geschnitten werden können.',
+    tr6t: 'OVER-LEDs leuchten', tr6b: 'Wenn > 2 Sekunden: Elektronik muted den Leistungsverstärker automatisch (Schutzschaltung). Pegelreduktion notwendig.',
+    // Tips
+    wartung_ey: 'Wartung', tips_h: 'Tips &amp; Betrieb', tips_ops_h: 'Betriebstips',
+    tip1_t: 'Weniger Rauschen',
+    tip1: '100-Watt-Lampe ca. 60 cm über dem Overhead. Wärme erwärmt den Lacquer → ca. 5–6 dB weniger Oberflächenrauschen.',
+    tip2_t: 'Chip-Entsorgung',
+    tip2: 'Chip ist <b>hochentflammbar</b>. Niemals rauchen während des Schnitts. Chip in Glas mit Wasser aufbewahren.',
+    tip3_t: 'Technics Upgrade',
+    tip3: 'Für bessere Drehmomentstabilität: 150 kΩ Widerstand parallel zu R209 (330 kΩ) = 100 kΩ gesamt. Nur für SL1200/1210 MkII (original), nicht MkIII.',
+    stylus_h: 'Stylus',
+    stylus_p: 'KMH-74 kompatibel (wie Neumann SX74/SX68). Mindestens 3 mil Spitzenradius. Heizstrom: 0.5 A bei 4–6 V. Nie heizen wenn Chip nicht absaugbar.',
+  },
+  en: {
+    // Nav
+    nav_sys: 'System', nav_overview: 'Overview', nav_block: 'Block Diagram',
+    nav_op: 'Operation', nav_states: 'Operating Modes', nav_keys: 'Key Functions',
+    nav_params: 'Parameters', nav_test: 'Test Modes (ADJ1–10)',
+    nav_conn: 'Connectors', nav_maint: 'Maintenance', nav_tips: 'Tips & Operation',
+    tm_ey: 'Firmware', tm_h: 'Test Modes ADJ1–ADJ10',
+    tm_note: '<b>Activation:</b> <kbd>START</kbd> + <kbd>MODE</kbd> simultaneously at power-on. Mode select: press <kbd>MODE</kbd>, then <kbd>MARK</kbd> (+) / <kbd>FAST</kbd> (−). Return to MAIN: hold <kbd>START</kbd> > 1 s → WDT reset.',
+    tm1t: 'End-stop, Mute & RIAA', tm1b: 'Shows PPM level continuously. Keys switch directly: <b>REC</b> = mute off, <b>STOP</b> = mute on, <b>FAST</b> = RIAA off, <b>MARK</b> = RIAA on. Monitor channel selectable.',
+    tm2t: 'Peak Gain Left (KpL)', tm2b: 'ADC Peak Left → left LED side (DOT mode). <b>MARK</b> (+1) / <b>FAST</b> (−1) changes KpL. <b>REC</b> saves to EEPROM with readback verify.',
+    tm3t: 'Peak Gain Right (KpR)', tm3b: 'Like ADJ2, ADC Peak Right, right LED side. Set and save KpR.',
+    tm4t: 'Monitor Gain Left (KvuL)', tm4b: 'ADC Monitor Left → PPM bar left. Adjust KvuL. <b>REC</b> saves.',
+    tm5t: 'Monitor Gain Right (KvuR)', tm5b: 'Like ADJ4, ADC Monitor Right. Adjust and save KvuR.',
+    tm6t: 'Back-EMF Gain (Kemf)', tm6b: 'Motor runs 2 revolutions at 200 µm pitch. Auto-calibration: Kemf calculated from timing deviation. Manual adjustment via <b>MARK/FAST</b>. <b>REC</b> saves Kemf.',
+    tm7t: 'Run Offset (p_run)', tm7b: 'PWM slowly increased until motor starts (back-EMF threshold). Averages start threshold → saves as <b>p_run</b>.',
+    tm8t: 'Stop Offset (p_stop)', tm8b: 'PWM lowered until motor stops. Averages stop threshold → saves as <b>p_stop</b>.',
+    tm9t: 'Tach / Speed', tm9b: 'Motor runs with direct PWM (MARK +6.25% / FAST −6.25%). Shows tach reading (p_y) continuously.',
+    tm10t: 'EEPROM Dump', tm10b: '<b>MARK/FAST</b> pages through all EEPROM variables (address + 16-bit value). <b>REC</b> shows total recording time, <b>STOP</b> shows idle time.',
+    // Overview
+    ov_ey: 'System', ov_h: 'Vinylium Kingston DubplateCutter',
+    ov_hero_h: 'Complete Stereo Cutting System',
+    ov_hero_p: 'Firmware V0.90 · PIC16F876 · StuKa Engineering / Vinylium GmbH · 2000–2005<br>Compatible with Technics SL1200/1210 MkII/MkIII turntables',
+    ov_c1t: '① Turntable', ov_c1b: 'Technics SP1200/1210 MkII. Original rubber mat (5.9 mm, sftg172-01). Operates at 33 or 45 rpm.',
+    ov_c2t: '② Overhead Mechanism', ov_c2b: 'Carries the cutterhead from outside to inside. Precision lead screw, computer-controlled. Two polished stainless steel guide rods. Connected to VC200 via <b>DB25</b>.',
+    ov_c3t: '③ Cutterhead SC99', ov_c3b: 'Feedback-controlled head (similar to Neumann SX-74). 2 × drive coil + feedback coil. Sapphire stylus (KMH-74 compatible). Connected via <b>DB15</b>.',
+    ov_c4t: '④ VC200 Electronics', ov_c4b: 'RIAA encoder, elliptic filter, phono preamp, power amplifier, PPM display, motor control. Input 0.775 V = 0 dB. Pickup input 5 mV = 0 dB @ 5 cm/s.',
+    ov_warn: 'Stylus life approx. 15–20 hours. Chip is highly flammable — never smoke during cutting. Store chip in a glass of water.',
+    // Block diagram
+    bd_ey: 'System', bd_h: 'VC200 Block Diagram',
+    bd_mon_t: 'Monitor Sources (selectable on front panel)',
+    bd_mon_b: '<b>IN</b> = Line signal (input) · <b>FB</b> = Feedback signal from cutterhead (what is actually being cut) · <b>PU</b> = Pickup (immediate playback via cartridge)',
+    // States
+    st_ey: 'Operation', st_h: 'Operating Modes (State Machine)',
+    st_stop: 'Default state after power-on or after cutting. PWM = 0, motor stopped. <b>MODE</b> key selects monitor source or starts parameter mode.',
+    st_wait: 'Ready position. Feedscrew runs at fixed lead-in pitch. Waiting for <b>REC</b> key to start.',
+    st_go: 'Lead-in groove. Fixed pitch (~800 µm), approx. 1 platter revolution. MARK LED flashes. After completion → automatically RUN.',
+    st_run: 'Recording active. Pitch calculated dynamically from peak excursion L+R. <b>MARK</b> writes track separator, <b>FAST</b> starts lead-out, <b>STOP</b> ends.',
+    st_mark: 'Track separator. Increased pitch (~800 µm) for adjustable time (0.3–1.5 s), then back to RUN.',
+    st_fast: 'Lead-out groove. Pitch jumps to ~2.5 mm/rev until end-stop. Motor stops automatically.',
+    st_lock: 'Lock groove (endless groove). Pitch = 0, head stays on same groove. Timing via platter revolution timer.',
+    st_fwd: 'Manual feed. Hold <b>FAST</b>: slow then faster. For manual positioning.',
+    st_mon: 'Switch monitor channel during operation: IN → FB → PU. No effect on cutting.',
+    st_adj: 'Adjust parameters (Land, Width, RPM, MarkTime). Access via long press <b>MODE</b>. Save via <b>START</b>.',
+    // Keys
+    key_ey: 'Operation', key_h: 'Key Functions',
+    key_stop_h: 'STOP Mode', key_run_h: 'RUN Mode (Recording)',
+    key_th1: 'Key', key_th2: 'Function', key_short: 'short',
+    key_stop_mode_s: '<b>Select monitor source:</b> IN → FB → PU',
+    key_stop_mode_l: '<b>Open parameter mode.</b> Then: <kbd>MODE</kbd> = next parameter, <kbd>MARK</kbd> = +, <kbd>FAST</kbd> = −, <kbd>START</kbd> = save, <kbd>STOP</kbd> = cancel',
+    key_stop_start: '<b>Start recording</b> (lead-in, then RUN). Hold key until feedscrew runs, then release.',
+    key_stop_fast: '<b>Manual feed</b> (slow at first, then faster)',
+    key_stop_mark: '<b>Write MARK groove</b> (track spacing ~1 mm)',
+    key_run_mode_s: 'Switch monitor source: LINE → FEEDBACK → PICKUP',
+    key_run_mode_l: 'Adjust Land and Mark-Time during recording',
+    key_run_start: 'No function',
+    key_run_stop: '<b>End recording</b> → write lockgroove → feedscrew stop. <em>Then immediately lift right handle!</em>',
+    key_run_fast: '<b>Start lead-out</b> (until end-stop)',
+    key_run_mark: '<b>Write track separator</b> (pitch increased for Mark-Time)',
+    // Params
+    par_ey: 'Operation', par_h: 'Adjustable Parameters',
+    par_th1: 'Parameter', par_th2: 'Range', par_th3: 'Default', par_th4: 'Description',
+    par_main: 'Platter speed and peak-hold on/off',
+    par_land: 'Minimum groove spacing (static base component)',
+    par_width: 'Groove width / cutting depth (geometric spacing)',
+    par_mpitch: 'Pitch for lead-in and MARK separator',
+    par_mtime: 'Duration of increased pitch for track separator',
+    par_note: 'All parameters are stored in EEPROM (retained after power-off). Save with <kbd>START</kbd> in parameter mode.',
+    // SC99
+    sc99_ey: 'Connectors', sc99_h: 'SC99 Cutterhead — DB15 (Male, on Overhead)',
+    sc99_note: 'The DB15 connector is mounted on top of the overhead mechanism. View from the front on the <b>solder side</b> (as when soldering). Pin 1 top left in the upper row (8 pins), pin 9 top left in the lower row (7 pins).',
+    sc99_diag_lbl: 'DB15 — Front view (panel mount, solder side)',
+    sc99_leg_lbl: 'Legend &amp; Wire Colors SC99',
+    col_farbe: 'Color', c_schwarz: 'black',
+    // DB25
+    db25_ey: 'Connectors', db25_h: 'VC200 → Overhead — DB25 (Female on VC200)',
+    db25_note: 'DB25 Female, rear of VC200. Connects VC200 to overhead mechanism (motor + cutterhead signals).',
+    db25_diag_lbl: 'DB25 — Front view',
+    db25_pin14: 'Pin 14 (Mot+): Dummy load 470 µF ∥ 470 Ω — 22 Ω. Simulates feed motor impedance — allows the VC200 rack to operate without the connected overhead mechanism / original motor (e.g. lab use or standalone encoder).',
+    // PCB
+    pcb_ey: 'Connectors', pcb_h: 'PCB Connectors on the VC200 Board',
+    pcb_intro: 'Three internal header connectors on the VC200 PCB (externally accessible for expansions or diagnostics).',
+    jp101sig_t: 'Signal Descriptions JP101/J112',
+    jp101sig: '<b>C_RIAA</b> = RIAA control · <b>VU_L / VU_R</b> = level display L/R · <b>wPL / wPR</b> = peak excursion L/R (analog signal, 0–5V @ max) · <b>toPL / toPR</b> = peak excursion L/R to controller · <b>Mon_Left / Mon_Right</b> = monitor output L/R · <b>Ctrl_IN / Ctrl_PU</b> = monitor source control signals',
+    vc200pio: '<b>VC200PIO Board</b> (from 08/2026, FloKaSon): Balanced I/O &amp; monitor expansion board for the VC200. Connects directly to <b>J112</b> — no modification to the main board required. Provides XLR In/Out (balanced), monitor XLR, and ±15V supply from J112.',
+    // Troubleshooting
+    tr_ey: 'Maintenance', tr_h: 'Troubleshooting',
+    tr1t: 'Stylus Wear', tr1b: 'Symptoms: increasing surface noise, problems lifting chip, heavy distortion. Poor cut = grey groove floor instead of mirror finish with rainbow pattern.',
+    tr2t: 'Channel Failure', tr2b: 'First check protection fuse: 0.5 A Slow-Blow (20 mm). Max. 0.63 A. Never larger. Fuses are in the overhead case. Order from: www.farnell.com',
+    tr3t: 'Continuous Tone (5–10 kHz)', tr3b: 'Loose feedback coil. Switch off VC200, dismount cutterhead, send in for repair.',
+    tr4t: 'Heavy Distortion', tr4b: '1) Check stylus alignment (cutting face must be tangential to lacquer). 2) Stylus worn or damaged → replace. 3) Cutterhead defective → repair.',
+    tr5t: 'Left Signal with Right = 0', tr5b: 'Normal! Elliptic filter makes signal below 700 Hz mono. Required since low frequencies cannot be cut out of phase.',
+    tr6t: 'OVER LEDs lit', tr6b: 'If > 2 seconds: electronics automatically mute the power amplifier (protection circuit). Level reduction necessary.',
+    // Tips
+    wartung_ey: 'Maintenance', tips_h: 'Tips &amp; Operation', tips_ops_h: 'Operating Tips',
+    tip1_t: 'Reduce Surface Noise',
+    tip1: '100-watt lamp approx. 60 cm above the overhead. Heat warms the lacquer → approx. 5–6 dB less surface noise.',
+    tip2_t: 'Chip Disposal',
+    tip2: 'Chip is <b>highly flammable</b>. Never smoke during cutting. Store chip in a glass of water.',
+    tip3_t: 'Technics Torque Upgrade',
+    tip3: 'For better torque stability: 150 kΩ resistor in parallel with R209 (330 kΩ) = 100 kΩ total. For SL1200/1210 MkII (original) only, not MkIII.',
+    stylus_h: 'Stylus',
+    stylus_p: 'KMH-74 compatible (like Neumann SX74/SX68). Minimum 3 mil tip radius. Heater current: 0.5 A at 4–6 V. Never heat when chip cannot be vacuumed.',
+  }
+};
+
+let lang = 'de';
+
+function applyLang(l) {
+  lang = l;
+  const map = T[l];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (map[key] !== undefined) el.innerHTML = map[key];
+  });
+  document.getElementById('langFlag').textContent = l === 'de' ? '🇬🇧' : '🇩🇪';
+  document.getElementById('langLabel').textContent = l === 'de' ? 'English' : 'Deutsch';
+}
+
+function toggleLang() { applyLang(lang === 'de' ? 'en' : 'de'); }
+
+// ── Active nav on scroll ───────────────────────────────────────────
+const links = document.querySelectorAll('.nav-link');
+const sections = document.querySelectorAll('.section');
+const mainEl = document.getElementById('mainContent');
+
+function updateNav() {
+  let current = '';
+  sections.forEach(s => {
+    if (s.offsetTop - mainEl.scrollTop - 80 <= 0) current = s.id;
+  });
+  links.forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === '#' + current);
+  });
+}
+mainEl.addEventListener('scroll', updateNav, { passive: true });
+updateNav();
+
+// ── Nav smooth scroll ──────────────────────────────────────────────
+links.forEach(l => {
+  l.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(l.getAttribute('href'));
+    if (target) mainEl.scrollTo({ top: target.offsetTop - 20, behavior: 'smooth' });
+    if (window.innerWidth <= 640) document.getElementById('sidebar').classList.remove('open');
+  });
+});
+
+// ── Mobile menu ────────────────────────────────────────────────────
+document.getElementById('menuBtn').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('open');
+});
+</script>
+
+</body></html>
